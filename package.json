@@ -1,0 +1,36 @@
+{
+  "name": "screen-vault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Screen Vault media tracker PWA for anime, TV shows, and movies.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "npx --yes serve out",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "icons": "python3 scripts/generate_pwa_icons.py",
+    "probe": "python3 scripts/probe_apis.py"
+  },
+  "dependencies": {
+    "d3": "^7.9.2",
+    "next": "^15.5.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@types/d3": "^7.4.3",
+    "@types/node": "^22.18.13",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.37.0",
+    "eslint-config-next": "^15.5.6",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.18",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

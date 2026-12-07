@@ -1,0 +1,73 @@
+.text-lions-white,
+.hover\:text-lions-white:hover {
+  color: var(--theme-text) !important;
+}
+
+.bg-lions-blue,
+.bg-lions-blue.text-lions-white,
+.theme-accent {
+  color: var(--theme-on-accent) !important;
+}
+
+.text-lions-silver,
+.placeholder\:text-lions-silver::placeholder,
+.placeholder\:text-lions-silver::-moz-placeholder {
+  color: var(--theme-muted) !important;
+}
+
+.text-lions-navy {
+  color: var(--theme-bg) !important;
+}
+
+.bg-lions-navy {
+  background-color: var(--theme-bg) !important;
+}
+
+.bg-lions-navy\/95 {
+  background-color: color-mix(in srgb, var(--theme-bg) 95%, transparent) !important;
+}
+
+.bg-lions-panel {
+  background-color: var(--theme-panel) !important;
+}
+
+.bg-lions-blue {
+  background-color: var(--theme-accent) !important;
+}
+
+.bg-lions-blue-dark,
+.hover\:bg-lions-blue-dark:hover {
+  background-color: var(--theme-accent-dark) !important;
+}
+
+.bg-lions-silver {
+  background-color: var(--theme-muted) !important;
+}
+
+.hover\:bg-lions-white:hover {
+  background-color: var(--theme-text) !important;
+}
+
+.border-lions-white {
+  border-color: var(--theme-text) !important;
+}
+
+.border-lions-silver {
+  border-color: var(--theme-muted) !important;
+}
+
+.border-lions-silver\/30 {
+  border-color: color-mix(in srgb, var(--theme-muted) 30%, transparent) !important;
+}
+
+.border-lions-silver\/40 {
+  border-color: color-mix(in srgb, var(--theme-muted) 40%, transparent) !important;
+}
+
+.border-lions-silver\/50 {
+  border-color: color-mix(in srgb, var(--theme-muted) 50%, transparent) !important;
+}
+
+.accent-lions-blue {
+  accent-color: var(--theme-accent) !important;
+}

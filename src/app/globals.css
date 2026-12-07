@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --theme-accent: #0076b6;
+  --theme-accent-dark: #005a8c;
+  --theme-muted: #b0b7bc;
+  --theme-on-accent: #ffffff;
+  --theme-bg: #041e2e;
+  --theme-panel: #0b3044;
+  --theme-text: #ffffff;
+  --theme-bg-gradient: linear-gradient(135deg, #041e2e 0%, #005a8c 50%, #38bdf8 100%);
+  --theme-accent-gradient: linear-gradient(120deg, #38bdf8 0%, #0076b6 50%, #005a8c 100%);
+  --theme-panel-gradient: linear-gradient(160deg, #0b3044 0%, #0e4a6b 100%);
+  --lions-blue: var(--theme-accent);
+  --lions-blue-dark: var(--theme-accent-dark);
+  --lions-silver: var(--theme-muted);
+  --lions-black: #000000;
+  --lions-white: var(--theme-text);
+  --lions-navy: var(--theme-bg);
+  --lions-panel: var(--theme-panel);
+}
+
+html,
+body {
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+html {
+  scroll-padding-top: 8.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--theme-bg-gradient);
+  background-size: 180% 180%;
+  animation: vaultGradient 14s ease infinite;
+  color: var(--theme-text);
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+.bg-lions-blue,
+.theme-accent {
+  background-image: var(--theme-accent-gradient);
+  background-size: 220% 220%;
+  animation: vaultGradient 10s ease infinite;
+  color: var(--theme-on-accent);
+}
+
+.bg-lions-panel {
+  background-image: var(--theme-panel-gradient);
+  background-size: 180% 180%;
+  animation: vaultGradient 16s ease infinite;
+}
+
+@keyframes vaultGradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+*:focus-visible {
+  outline: 2px solid var(--theme-muted);
+  outline-offset: 2px;
+}
+
+.vault-header {
+  box-shadow: 0 8px 24px -18px color-mix(in srgb, var(--theme-accent) 70%, transparent);
+}
+
+.vault-tabs {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 30;
+  margin-left: -1rem;
+  margin-right: -1rem;
+  padding: 0.5rem 1rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 20px -16px color-mix(in srgb, var(--theme-accent) 70%, transparent);
+}
+
+.vault-toolbar,
+.vault-pager {
+  width: 100%;
+}
+
+.vault-card,
+.vault-row,
+.vault-press {
+  transform: translateZ(0);
+}
+
+.vault-card,
+.vault-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 280px;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.vault-row {
+  contain-intrinsic-size: 1px 80px;
+}
+
+.vault-card:hover,
+.vault-row:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.vault-press {
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.vault-press:active {
+  transform: scale(0.98);
+}
+
+.vault-enter,
+.vault-page {
+  animation: vaultEnter 180ms ease both;
+}
+
+.vault-toast {
+  pointer-events: none;
+  transform: translate3d(-50%, 0, 0);
+  animation: vaultToast 200ms ease both;
+}
+
+.vault-skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--theme-panel) 88%, white 12%) 0%,
+    color-mix(in srgb, var(--theme-muted) 18%, var(--theme-panel)) 50%,
+    color-mix(in srgb, var(--theme-panel) 88%, white 12%) 100%
+  );
+  background-size: 200% 100%;
+  animation: vaultShimmer 1.1s ease infinite;
+}
+
+@keyframes vaultEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vaultToast {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes vaultShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

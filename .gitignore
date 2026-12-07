@@ -1,0 +1,28 @@
+node_modules/
+.next/
+out/
+config/
+dist/
+coverage/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+next-env.d.ts
+.vercel
+*.tsbuildinfo
+
+# Local agent, tooling, generated, and planning files
+.clinerules
+.cursor/
+resources/
+scripts/
+tasks/
+
+# Private consultancy and handoff files
+docs/MasterPrompt_WebsiteConsultancy.pdf
+MasterPrompt_WebsiteConsultancy.pdf
+docs/client-handoff.md
+client-handoff.md
+specific_rule_files/
