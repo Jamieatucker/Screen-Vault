@@ -68,7 +68,7 @@ Node 22 is available in this environment. Python 3.8+ is enough for the scripts.
 - GitHub Pages has no Node server. Dynamic Next.js features are unused.
 - Rotten Tomatoes has no free public API in this brief.
 - Legacy stored items may omit `format` and `userRating`. Schema parse fills `null`.
-- `.gitignore` keeps `.clinerules`, `.cursor`, `.next`, `node_modules`, `out`, `resources`, `scripts/generate_pwa_icons.py`, `tasks`, `docs/MasterPrompt_WebsiteConsultancy.pdf`, `docs/client-handoff.md`, and `specific_rule_files/` off the GitHub repo.
+- `.gitignore` keeps `.clinerules`, `.cursor`, `.next`, `node_modules`, `out`, `resources`, `scripts/generate_pwa_icons.py`, `tasks`, `docs/MasterPrompt_WebsiteConsultancy.pdf`, `docs/client-handoff.md`, and `specific_rule_files/` off the GitHub repo. GitHub Actions tests check the committed `public/icon-192.png` and `public/icon-512.png` files. The local icon test still reads `scripts/generate_pwa_icons.py` when that generator is present.
 - The service worker serves the cached `index.html` only for navigation requests. Catalog hosts stay network-only, with no cached catalog fallback. Missing asset fetches fail instead of receiving HTML.
 - Production hosting rebuilds `out/` with `npm run build`. GitHub Pages uses `.github/workflows/pages.yml` to publish that folder.
 

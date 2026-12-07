@@ -43,7 +43,7 @@ A single device owner tracking personal watch progress on phone, tablet, or desk
 - Strict TypeScript, no `any`.
 - Atomic Design component layers.
 - WCAG 2.0 contrast, landmarks, labels, and keyboard access.
-- Unit tests covering schema, tracker, ratings, stats, seasons, anime format badges, pagination, compact view, motion styles, and PWA docs in `tests/`.
+- Unit tests covering schema, tracker, ratings, stats, seasons, anime format badges, pagination, compact view, motion styles, PWA icons, and PWA docs in `tests/`. GitHub Actions can run those tests from the public repo.
 - Feature overview ≤500 words in `docs/`, Mermaid diagram in `diagrams/`.
 - Memory files in `docs/` and `tasks/` stay current.
 
