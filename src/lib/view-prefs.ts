@@ -12,7 +12,7 @@ export interface ViewPrefs {
 
 export const DEFAULT_VIEW_PREFS: ViewPrefs = {
   searchView: "compact",
-  shelfView: "comfortable",
+  shelfView: "compact",
   pageSize: DEFAULT_PAGE_SIZE,
 };
 

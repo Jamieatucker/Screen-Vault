@@ -13,9 +13,9 @@ flowchart LR
 
 ## What it does
 
-The home screen opens Anime, TV Shows, Movies, Stats, or Settings. Each media tab has catalog search and the five shelves in order. Search defaults to compact rows of cover art, title, and episode count. Plan to Watch is the default. Cards show cover art, title, season, episode count, studio, director when the catalog provides it, rating, and airing or release status. Anime seasons are capitalized. Anime movies and ONAs overlay a cover badge. Settings switch animated gradient themes and import a public AniList anime list.
+The home screen opens Anime, TV Shows, Movies, Stats, or Settings. Each media tab has catalog search and the five shelves in order. Search and saved shelves default to compact rows of cover art, title, and episode count. Plan to Watch is the default shelf on add. Cards remain available and show cover art, title, season, episode count, studio, director when the catalog provides it, rating, and airing or release status. Anime seasons are capitalized. Anime movies and ONAs overlay a cover badge. Settings switch animated gradient themes and import a public AniList anime list by username or JSON upsert.
 
-Saved shelves can use cards or compact rows and page 5, 10, 25, or 50 titles at a time. Compact Details can return to Compact. Phone controls stay centered. Saved cards track episode progress and a personal 1–10 rating. Stats use D3 charts. Imported AniList titles persist locally. Motion uses transform and opacity, and reduced-motion settings turn those effects off. The PWA can reopen the cached shell and saved list offline. Live search needs the network and cannot wipe the vault. Settings can download a backup. Phone steps are in `docs/run-on-mobile.md`.
+Saved shelves can switch to cards and page 5, 10, 25, or 50 titles at a time. Details opens a modal with metadata and vault controls. Phone controls stay centered. Saved cards track episode progress and a personal 1–10 rating. Stats use D3 charts. Imported AniList titles persist locally. Motion uses transform and opacity, and reduced-motion settings turn those effects off. The PWA can reopen the cached shell and saved list offline. Live search needs the network and cannot wipe the vault. Settings can download a backup. Phone steps are in `docs/run-on-mobile.md`.
 
 ## Why some catalogs failed
 

@@ -25,7 +25,8 @@ function viewFromHash(): AppView {
 export function ScreenVaultApp() {
   const [view, setView] = useState<AppView>(null);
   const watchlist = useWatchlist();
-  const { ready, state, importEntries, restoreState, storageProtected } = watchlist;
+  const { ready, state, importEntries, importEntriesUpsert, restoreState, storageProtected } =
+    watchlist;
   const { theme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -98,6 +99,7 @@ export function ScreenVaultApp() {
           theme={theme}
           onThemeChange={setTheme}
           onImport={importEntries}
+          onJsonImport={importEntriesUpsert}
           onRestore={restoreState}
           state={state}
           storageProtected={storageProtected}

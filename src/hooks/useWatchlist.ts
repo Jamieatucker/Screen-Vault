@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_SHELF } from "@/lib/constants";
 import { loadPersistedState, savePersistedState } from "@/lib/idb";
 import { requestPersistentStorage } from "@/lib/offline";
-import { clampEpisodeProgress, isSeriesComplete, nextProgress } from "@/lib/progress";
+import { isSeriesComplete, nextProgress } from "@/lib/progress";
 import { clampUserRating } from "@/lib/ratings";
 import { emptyState } from "@/lib/schema";
-import { mergeImportedEntries } from "@/lib/anilist-import";
+import { mergeImportedEntries, upsertImportedEntries } from "@/lib/anilist-import";
 import {
   entriesFor,
   findEntry,
@@ -87,18 +87,7 @@ export function useWatchlist() {
 
   const changeShelf = useCallback(
     (itemId: string, shelf: WatchShelf) => {
-      persist((current) => {
-        const entry = findEntry(current, itemId);
-        let next = moveEntry(current, itemId, shelf);
-        if (shelf === "completed" && entry?.item.episodeCount) {
-          next = setEpisodeProgress(
-            next,
-            itemId,
-            clampEpisodeProgress(entry.item.episodeCount, entry.item.episodeCount),
-          );
-        }
-        return next;
-      });
+      persist((current) => moveEntry(current, itemId, shelf));
     },
     [persist],
   );
@@ -161,6 +150,19 @@ export function useWatchlist() {
     [persist],
   );
 
+  const importEntriesUpsert = useCallback(
+    (imported: WatchEntry[]) => {
+      let summary = { added: 0, updated: 0 };
+      persist((current) => {
+        const merged = upsertImportedEntries(current.entries, imported);
+        summary = { added: merged.added, updated: merged.updated };
+        return { version: 1, entries: merged.entries };
+      });
+      return summary;
+    },
+    [persist],
+  );
+
   const restoreState = useCallback(
     (next: ScreenVaultState) => {
       persist(() => next);
@@ -178,6 +180,7 @@ export function useWatchlist() {
     deleteItem,
     rateItem,
     importEntries,
+    importEntriesUpsert,
     restoreState,
     list,
     get,

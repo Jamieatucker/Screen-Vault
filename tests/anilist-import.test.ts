@@ -5,6 +5,7 @@ import {
   collectAnilistEntries,
   mapAnilistListEntry,
   mergeImportedEntries,
+  upsertImportedEntries,
 } from "@/lib/anilist-import";
 import { emptyState } from "@/lib/schema";
 import { upsertEntry } from "@/lib/storage";
@@ -119,5 +120,34 @@ describe("AniList import mapping", () => {
   it("returns an empty list for malformed collections", () => {
     expect(collectAnilistEntries(null, "POINT_10")).toEqual([]);
     expect(collectAnilistEntries({ lists: "nope" }, "POINT_10")).toEqual([]);
+  });
+
+  it("upserts imported anime over local matches and counts additions", () => {
+    const local = mapAnilistListEntry(
+      { status: "PLANNING", score: 0, progress: 1, media },
+      "POINT_10",
+    )!;
+    const imported: WatchEntry[] = [
+      mapAnilistListEntry({ status: "CURRENT", score: 8, progress: 40, media }, "POINT_10")!,
+      mapAnilistListEntry(
+        {
+          status: "PLANNING",
+          score: 0,
+          progress: 0,
+          media: { ...media, id: 21, idMal: 21, title: { english: "One Piece" } },
+        },
+        "POINT_10",
+      )!,
+    ];
+    const merged = upsertImportedEntries(
+      [{ ...local, addedAt: "2018-01-01T00:00:00.000Z" }],
+      imported,
+    );
+    expect(merged.updated).toBe(1);
+    expect(merged.added).toBe(1);
+    expect(merged.entries.find((entry) => entry.item.title === "Naruto")?.shelf).toBe("watching");
+    expect(merged.entries.find((entry) => entry.item.title === "Naruto")?.addedAt).toBe(
+      "2018-01-01T00:00:00.000Z",
+    );
   });
 });

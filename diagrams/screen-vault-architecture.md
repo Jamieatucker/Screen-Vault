@@ -14,7 +14,8 @@ flowchart TB
   TV --> Shell
   Movies --> Shell
   StatsHash --> Stats[D3 watch stats]
-  SettingsHash --> Settings[Theme + AniList import]
+  SettingsHash --> Settings[Theme + AniList username or JSON]
+  MediaTabs --> DetailsModal[Media Details modal]
 
   Shell --> Search[SearchPanel]
   Shell --> ShelfNav[Five watch shelves]
@@ -29,7 +30,9 @@ flowchart TB
   Adapters --> FMDB[Free Movie DB then FreeAPI]
   FMDB --> Wiki[Wikipedia / Wikidata enrich]
   Settings --> AniListList[AniList MediaListCollection]
+  Settings --> AniListJson[AniList JSON upsert denylist]
   AniListList --> Schema[MediaItem]
+  AniListJson --> Schema
   Jikan --> Schema
   TVMaze --> Schema
   FMDB --> Schema

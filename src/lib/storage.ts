@@ -1,4 +1,5 @@
 import { DEFAULT_SHELF, LEGACY_STORAGE_KEY, STORAGE_KEY } from "@/lib/constants";
+import { progressForShelf } from "@/lib/progress";
 import { emptyState, parseScreenVaultState } from "@/lib/schema";
 import type { MediaItem, MediaType, WatchEntry, ScreenVaultState, WatchShelf } from "@/types/media";
 
@@ -46,7 +47,13 @@ export function upsertEntry(
       version: 1,
       entries: state.entries.map((entry) =>
         entry.item.id === item.id
-          ? { ...entry, item, shelf, updatedAt: timestamp }
+          ? {
+              ...entry,
+              item,
+              shelf,
+              updatedAt: timestamp,
+              episodesWatched: progressForShelf(shelf, item.episodeCount, entry.episodesWatched),
+            }
           : entry,
       ),
     };
@@ -57,7 +64,7 @@ export function upsertEntry(
     shelf,
     addedAt: timestamp,
     updatedAt: timestamp,
-    episodesWatched: 0,
+    episodesWatched: progressForShelf(shelf, item.episodeCount, 0),
     userRating: null,
   };
 
@@ -73,7 +80,14 @@ export function moveEntry(
   return {
     version: 1,
     entries: state.entries.map((entry) =>
-      entry.item.id === itemId ? { ...entry, shelf, updatedAt: timestamp } : entry,
+      entry.item.id === itemId
+        ? {
+            ...entry,
+            shelf,
+            updatedAt: timestamp,
+            episodesWatched: progressForShelf(shelf, entry.item.episodeCount, entry.episodesWatched),
+          }
+        : entry,
     ),
   };
 }

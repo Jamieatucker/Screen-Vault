@@ -1,17 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/atoms/Button";
+import { SearchBar } from "@/components/molecules/SearchBar";
 import { ViewToggle } from "@/components/molecules/ViewToggle";
 import { CompactMediaRow } from "@/components/organisms/CompactMediaRow";
 import { MediaCard } from "@/components/organisms/MediaCard";
+import { MediaDetailsModal } from "@/components/organisms/MediaDetailsModal";
 import { MediaGrid } from "@/components/organisms/MediaGrid";
 import { SearchSkeleton } from "@/components/organisms/SearchSkeleton";
 import { DEFAULT_SHELF, MEDIA_LABELS } from "@/lib/constants";
 import { OFFLINE_SEARCH_MESSAGE } from "@/lib/offline";
 import { useMediaSearch } from "@/hooks/useMediaSearch";
 import type { ListView } from "@/lib/view-prefs";
-import type { MediaItem, MediaType, WatchShelf } from "@/types/media";
-import { SearchBar } from "@/components/molecules/SearchBar";
+import type { MediaItem, MediaType, WatchEntry, WatchShelf } from "@/types/media";
 
 interface SearchPanelProps {
   mediaType: MediaType;
@@ -22,6 +24,11 @@ interface SearchPanelProps {
   searchView: ListView;
   onSearchViewChange: (view: ListView) => void;
   onAdd: (item: MediaItem, shelf: WatchShelf) => void;
+  getEntry: (itemId: string) => WatchEntry | undefined;
+  onMoveSaved: (itemId: string, shelf: WatchShelf) => void;
+  onProgressSaved: (itemId: string, delta: number) => void;
+  onRateSaved: (itemId: string, rating: number | null) => void;
+  onRemoveSaved: (itemId: string) => void;
 }
 
 export function SearchPanel({
@@ -33,10 +40,18 @@ export function SearchPanel({
   searchView,
   onSearchViewChange,
   onAdd,
+  getEntry,
+  onMoveSaved,
+  onProgressSaved,
+  onRateSaved,
+  onRemoveSaved,
 }: SearchPanelProps) {
   const { results, loading, error } = useMediaSearch(mediaType, query);
+  const [detailsItem, setDetailsItem] = useState<MediaItem | null>(null);
   const label = MEDIA_LABELS[mediaType];
   const compact = searchView === "compact";
+  const detailsEntry = detailsItem ? getEntry(detailsItem.id) : undefined;
+  const detailsSaved = detailsItem ? savedIds.has(detailsItem.id) : false;
 
   return (
     <section className="vault-enter space-y-3" aria-labelledby="search-heading">
@@ -77,14 +92,24 @@ export function SearchPanel({
               <CompactMediaRow
                 key={item.id}
                 item={item}
+                onOpen={() => setDetailsItem(item)}
                 action={
-                  <Button
-                    className="vault-press shrink-0"
-                    disabled={saved || busy}
-                    onClick={() => onAdd(item, DEFAULT_SHELF)}
-                  >
-                    {saved ? "Saved" : busy ? "Adding..." : "Add"}
-                  </Button>
+                  <div className="flex w-[7.5rem] shrink-0 flex-col gap-2">
+                    <button
+                      type="button"
+                      className="vault-press min-h-11 w-full rounded-lg border border-lions-silver px-3 text-sm font-semibold text-lions-silver"
+                      onClick={() => setDetailsItem(item)}
+                    >
+                      Details
+                    </button>
+                    <Button
+                      className="vault-press w-full"
+                      disabled={saved || busy}
+                      onClick={() => onAdd(item, DEFAULT_SHELF)}
+                    >
+                      {saved ? "Saved" : busy ? "Adding..." : "Add"}
+                    </Button>
+                  </div>
                 }
               />
             );
@@ -100,9 +125,49 @@ export function SearchPanel({
               saved={savedIds.has(item.id)}
               busy={addingId === item.id}
               onAdd={(shelf) => onAdd(item, shelf)}
+              onDetails={() => setDetailsItem(item)}
             />
           ))}
         </MediaGrid>
+      ) : null}
+      {detailsItem ? (
+        <MediaDetailsModal
+          open
+          onClose={() => setDetailsItem(null)}
+          item={detailsEntry?.item ?? detailsItem}
+          shelf={detailsEntry?.shelf}
+          saved={detailsSaved}
+          busy={addingId === detailsItem.id}
+          episodesWatched={detailsEntry?.episodesWatched}
+          userRating={detailsEntry?.userRating ?? null}
+          onAdd={(shelf) => {
+            onAdd(detailsItem, shelf);
+            setDetailsItem(null);
+          }}
+          onMove={
+            detailsSaved
+              ? (shelf) => onMoveSaved(detailsItem.id, shelf)
+              : undefined
+          }
+          onProgress={
+            detailsSaved
+              ? (delta) => onProgressSaved(detailsItem.id, delta)
+              : undefined
+          }
+          onRate={
+            detailsSaved
+              ? (rating) => onRateSaved(detailsItem.id, rating)
+              : undefined
+          }
+          onRemove={
+            detailsSaved
+              ? () => {
+                  onRemoveSaved(detailsItem.id);
+                  setDetailsItem(null);
+                }
+              : undefined
+          }
+        />
       ) : null}
     </section>
   );

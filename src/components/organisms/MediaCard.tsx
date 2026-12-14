@@ -23,7 +23,7 @@ interface MediaCardProps {
   onProgress?: (delta: number) => void;
   onRate?: (rating: number | null) => void;
   onRemove?: () => void;
-  onCollapse?: () => void;
+  onDetails?: () => void;
 }
 
 export function MediaCard({
@@ -38,7 +38,7 @@ export function MediaCard({
   onProgress,
   onRate,
   onRemove,
-  onCollapse,
+  onDetails,
 }: MediaCardProps) {
   const [addShelf, setAddShelf] = useState<WatchShelf>(DEFAULT_SHELF);
   const progressLabel =
@@ -53,17 +53,6 @@ export function MediaCard({
 
   return (
     <article className="vault-card vault-enter overflow-hidden rounded-xl border border-lions-silver/40 bg-lions-panel shadow-card">
-      {onCollapse ? (
-        <div className="flex justify-center border-b border-lions-silver/30 px-3 py-2">
-          <button
-            type="button"
-            className="vault-press min-h-11 rounded-lg border border-lions-silver px-4 text-sm font-semibold text-lions-silver"
-            onClick={onCollapse}
-          >
-            Compact
-          </button>
-        </div>
-      ) : null}
       <div className="relative aspect-[2/3] w-full bg-lions-navy">
         <CoverArt src={item.coverUrl} alt={`${item.title} cover art`} />
         {formatBadge ? (
@@ -74,10 +63,21 @@ export function MediaCard({
       </div>
       <div className="space-y-3 p-3">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="text-base font-bold leading-snug text-lions-white">{item.title}</h2>
-          {shelf ? <Badge tone="silver">{SHELF_LABELS[shelf]}</Badge> : null}
+          <h2 className="min-w-0 flex-1 break-words text-base font-bold leading-snug text-lions-white">
+            {item.title}
+          </h2>
+          {shelf ? (
+            <span className="shrink-0">
+              <Badge tone="silver">{SHELF_LABELS[shelf]}</Badge>
+            </span>
+          ) : null}
         </div>
         <MediaFacts item={displayItem} />
+        {onDetails ? (
+          <Button variant="ghost" className="w-full" onClick={onDetails}>
+            Details
+          </Button>
+        ) : null}
         {saved && onMove && onRemove && shelf ? (
           <div className="space-y-2">
             {onProgress ? (
@@ -92,7 +92,9 @@ export function MediaCard({
                   >
                     −
                   </Button>
-                  <p className="text-sm font-semibold text-lions-white">{progressLabel}</p>
+                  <p className="min-w-0 flex-1 text-center text-sm font-semibold text-lions-white">
+                    {progressLabel}
+                  </p>
                   <Button
                     variant="secondary"
                     aria-label={`Increase progress for ${item.title}`}

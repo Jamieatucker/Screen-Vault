@@ -50,4 +50,9 @@ describe("add to a chosen shelf", () => {
     expect(moved.entries).toHaveLength(1);
     expect(moved.entries[0]?.shelf).toBe("watching");
   });
+
+  it("marks every known episode watched when adding straight to Completed", () => {
+    const state = upsertEntry(emptyState(), movie, "completed");
+    expect(state.entries[0]?.episodesWatched).toBe(1);
+  });
 });

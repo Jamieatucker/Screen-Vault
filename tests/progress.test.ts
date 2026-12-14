@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { clampEpisodeProgress, isSeriesComplete, nextProgress } from "@/lib/progress";
+import {
+  clampEpisodeProgress,
+  isSeriesComplete,
+  nextProgress,
+  progressForShelf,
+} from "@/lib/progress";
 import { emptyState } from "@/lib/schema";
-import { setEpisodeProgress, upsertEntry } from "@/lib/storage";
+import { moveEntry, setEpisodeProgress, upsertEntry } from "@/lib/storage";
 import type { MediaItem } from "@/types/media";
 
 const anime: MediaItem = {
@@ -40,5 +45,18 @@ describe("episode progress", () => {
     const state = upsertEntry(emptyState(), anime, "watching");
     const next = setEpisodeProgress(state, anime.id, 4);
     expect(next.entries[0]?.episodesWatched).toBe(4);
+  });
+
+  it("fills every known episode when a title lands on Completed", () => {
+    expect(progressForShelf("completed", 26, 0)).toBe(26);
+    expect(progressForShelf("completed", null, 3)).toBe(3);
+    expect(progressForShelf("watching", 26, 4)).toBe(4);
+
+    const added = upsertEntry(emptyState(), anime, "completed");
+    expect(added.entries[0]?.episodesWatched).toBe(26);
+
+    const watching = upsertEntry(emptyState(), anime, "watching");
+    const moved = moveEntry(watching, anime.id, "completed");
+    expect(moved.entries[0]?.episodesWatched).toBe(26);
   });
 });

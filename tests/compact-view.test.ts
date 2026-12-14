@@ -29,12 +29,12 @@ describe("compact list view", () => {
     expect(compactSearchFields("", null).title).toBe("Untitled");
   });
 
-  it("defaults search to compact and shelves to cards", () => {
+  it("defaults search and shelves to compact", () => {
     expect(DEFAULT_VIEW_PREFS.searchView).toBe("compact");
-    expect(DEFAULT_VIEW_PREFS.shelfView).toBe("comfortable");
-    expect(parseViewPrefs({ searchView: "comfortable", shelfView: "compact", pageSize: 25 })).toEqual({
+    expect(DEFAULT_VIEW_PREFS.shelfView).toBe("compact");
+    expect(parseViewPrefs({ searchView: "comfortable", shelfView: "comfortable", pageSize: 25 })).toEqual({
       searchView: "comfortable",
-      shelfView: "compact",
+      shelfView: "comfortable",
       pageSize: 25,
     });
     expect(parseViewPrefs({ searchView: "grid", pageSize: 7 })).toEqual(DEFAULT_VIEW_PREFS);
@@ -61,14 +61,15 @@ describe("compact list view", () => {
     expect(search.includes('data-view="compact-search"')).toBe(true);
   });
 
-  it("lets an expanded compact shelf card return to Compact", () => {
+  it("opens a details modal from compact shelf rows instead of inline expansion", () => {
     const shell = readFileSync(path.join(root, "src/components/templates/TrackerShell.tsx"), "utf8");
     const card = readFileSync(path.join(root, "src/components/organisms/MediaCard.tsx"), "utf8");
-    expect(shell.includes("chooseShelfView")).toBe(true);
-    expect(shell.includes('nextView === "compact"')).toBe(true);
-    expect(shell.includes("setExpandedId(null)")).toBe(true);
-    expect(shell.includes("onCollapse")).toBe(true);
-    expect(card.includes("onCollapse")).toBe(true);
-    expect(card.includes("Compact")).toBe(true);
+    expect(shell.includes("MediaDetailsModal")).toBe(true);
+    expect(shell.includes("openDetails")).toBe(true);
+    expect(shell.includes("detailsId")).toBe(true);
+    expect(shell.includes("expandedId")).toBe(false);
+    expect(shell.includes("onCollapse")).toBe(false);
+    expect(card.includes("onCollapse")).toBe(false);
+    expect(card.includes("onDetails")).toBe(true);
   });
 });

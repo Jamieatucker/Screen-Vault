@@ -35,15 +35,16 @@ Node 22 is available in this environment. Python 3.8+ is enough for the scripts.
 5. **TV Maze crew.** Show-level crew often lists Creator rather than Director. Mapper prefers Director, then Creator.
 6. **Movie details.** Search returns title, year, poster, IMDb id. FM-DB detail `GET /search?tt=` fills director, rating, and studio when healthy. If FM-DB is down, Wikipedia infobox wikitext fills director, studio, and runtime, and Wikidata P444 supplies the IMDb `/10` rating.
 7. **Fetch hardening.** Catalog GETs send `Accept` only, abort on timeout, retry 429/5xx, and classify timeout vs browser network/CORS failures.
-8. **Episode progress.** `WatchEntry.episodesWatched` is clamped to `episodeCount` when that count is known.
+8. **Episode progress.** `WatchEntry.episodesWatched` is clamped to `episodeCount` when that count is known. Adding or moving a title to Completed sets watched episodes to the known total via `progressForShelf` (no change when the catalog has no episode count).
 9. **Personal ratings.** `WatchEntry.userRating` is `null` or a 1–10 score on 0.5 steps. Catalog scores stay on `MediaItem.rating`.
 10. **Shelf on add.** Search cards expose the five shelves. `upsertEntry` still defaults to Plan to Watch when the caller omits a shelf.
+10a. **Shelf on land.** `firstOccupiedShelf` (`src/lib/shelf-preference.ts`) returns the first occupied shelf for the open media type. `TrackerShell` applies it on mount / vault ready so landing skips empty Watching when titles live elsewhere. Manual shelf clicks are not overridden by later vault mutations.
 11. **Stats.** `summarizeWatchStats` is a pure function. D3 reads those counts in client components.
 12. **No `any`.** Unknown JSON is narrowed with type guards.
 13. **Relative PWA paths.** Manifest, service worker, and layout links use `./`.
 14. **Themes.** CSS variables drive animated gradients for red, yellow, green, black, blue, white, purple, and pink.
-15. **AniList import.** Public `MediaListCollection` queries map AniList statuses onto the five shelves and persist the result locally.
-16. **Compact search and shelves.** Compact rows show cover art, title, and `episodeCountLabel`. Search compact Add uses Plan to Watch. Shelf compact rows open Details for the full card. Compact on that card, or the Compact layout toggle, returns the row.
+15. **AniList import.** Public `MediaListCollection` queries map AniList statuses onto the five shelves and persist the result locally (add/skip). Settings also accepts AniList GDPR downloads (`user` + `lists`) or GraphQL JSON: size-capped parse, local + optional remote denylist, GDPR `series_id` enrichment via batched AniList media queries, then `upsertImportedEntries`. GraphQL dumps with nested media work offline; GDPR needs the network once for titles/covers.
+16. **Compact search and shelves.** Search and saved shelves default to compact (`screenvault.view.v1`). Compact rows show cover art, title, and `episodeCountLabel`. Search compact Add uses Plan to Watch. Details opens `MediaDetailsModal` (`<dialog>`) as a content-sized centered panel over a dimmed backdrop, with dense facts and compact progress/rating controls. Cards remain available via the layout toggle.
 17. **Pagination.** `paginate` slices the current shelf. Page sizes are 5, 10, 25, and 50. Prefs live in `screenvault.view.v1`.
 18. **Motion.** CSS animations use transform and opacity. Compact rows set `content-visibility: auto`. Reduced motion disables animation and transition. Media tabs stay sticky under the header, and toasts use `pointer-events: none`.
 19. **Tab chrome.** `.vault-tabs` uses `margin-left/right: -1rem` and `padding: 0.5rem 1rem` so the sticky bar spans the main column. The bar has no `background` fill. Blur and box-shadow remain. `100vw` is unused because it can shift the row when a scrollbar is present.

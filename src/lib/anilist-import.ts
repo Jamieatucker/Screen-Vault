@@ -130,6 +130,46 @@ export function mergeImportedEntries(
   return { entries: next, added, skipped };
 }
 
+export function upsertImportedEntries(
+  current: WatchEntry[],
+  imported: WatchEntry[],
+): { entries: WatchEntry[]; added: number; updated: number } {
+  const currentById = new Map(current.map((entry) => [entry.item.id, entry]));
+  const replacements = new Map<string, WatchEntry>();
+  const additions: WatchEntry[] = [];
+  const seenImported = new Set<string>();
+  let added = 0;
+  let updated = 0;
+  const timestamp = new Date().toISOString();
+
+  for (const entry of imported) {
+    if (entry.item.mediaType !== "anime" || seenImported.has(entry.item.id)) {
+      continue;
+    }
+    seenImported.add(entry.item.id);
+
+    const existing = currentById.get(entry.item.id);
+    if (!existing) {
+      additions.push(entry);
+      added += 1;
+      continue;
+    }
+
+    replacements.set(entry.item.id, {
+      item: entry.item,
+      shelf: entry.shelf,
+      addedAt: existing.addedAt,
+      updatedAt: timestamp,
+      episodesWatched: entry.episodesWatched,
+      userRating: entry.userRating,
+    });
+    updated += 1;
+  }
+
+  const next = current.map((entry) => replacements.get(entry.item.id) ?? entry);
+  return { entries: [...additions, ...next], added, updated };
+}
+
 export function importedItemIds(entries: WatchEntry[]): string[] {
   return entries.map((entry) => entry.item.id);
 }
