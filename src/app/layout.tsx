@@ -24,6 +24,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#0076B6",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           }}
         />
       </head>
-      <body className="min-h-screen bg-lions-navy text-lions-white">
+      <body className="min-h-dvh bg-lions-navy text-lions-white">
         <PwaHeadLinks />
         <ServiceWorkerRegister />
         {children}

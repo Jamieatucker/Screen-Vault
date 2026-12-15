@@ -100,7 +100,7 @@ export function MediaDetailsBody({
           <label className="col-span-2 block text-xs text-lions-silver sm:text-sm">
             Move to
             <select
-              className="mt-1 min-h-10 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-sm text-lions-white sm:min-h-11"
+              className="mt-1 min-h-10 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-base text-lions-white sm:min-h-11"
               value={shelf}
               onChange={(event) => {
                 const nextShelf = event.target.value;
@@ -125,7 +125,7 @@ export function MediaDetailsBody({
           <label className="block text-xs text-lions-silver sm:text-sm">
             Add to
             <select
-              className="mt-1 min-h-10 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-sm text-lions-white sm:min-h-11"
+              className="mt-1 min-h-10 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-base text-lions-white sm:min-h-11"
               value={addShelf}
               disabled={saved || busy}
               aria-label={`Choose a list for ${item.title}`}

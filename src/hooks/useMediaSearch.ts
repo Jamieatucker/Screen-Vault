@@ -33,8 +33,13 @@ export function useMediaSearch(mediaType: MediaType, query: string) {
     }
 
     let cancelled = false;
-    setLoading(true);
+    // Keep prior results visible while the user is still typing; only flip loading
+    // after the debounce so the list does not flash empty on every keystroke.
     const handle = window.setTimeout(() => {
+      if (cancelled) {
+        return;
+      }
+      setLoading(true);
       if (isBrowserOffline() || !online) {
         setResults([]);
         setError(OFFLINE_SEARCH_MESSAGE);

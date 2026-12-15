@@ -34,9 +34,8 @@ html {
 
 body {
   margin: 0;
+  /* Static gradients — animating background-position forces continuous paint on mobile. */
   background: var(--theme-bg-gradient);
-  background-size: 180% 180%;
-  animation: vaultGradient 14s ease infinite;
   color: var(--theme-text);
   font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
 }
@@ -44,27 +43,11 @@ body {
 .bg-lions-blue,
 .theme-accent {
   background-image: var(--theme-accent-gradient);
-  background-size: 220% 220%;
-  animation: vaultGradient 10s ease infinite;
   color: var(--theme-on-accent);
 }
 
 .bg-lions-panel {
   background-image: var(--theme-panel-gradient);
-  background-size: 180% 180%;
-  animation: vaultGradient 16s ease infinite;
-}
-
-@keyframes vaultGradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
 }
 
 *:focus-visible {
@@ -73,6 +56,7 @@ body {
 }
 
 .vault-header {
+  padding-top: env(safe-area-inset-top);
   box-shadow: 0 8px 24px -18px color-mix(in srgb, var(--theme-accent) 70%, transparent);
 }
 
@@ -85,6 +69,15 @@ body {
   padding: 0.5rem 1rem;
   backdrop-filter: blur(10px);
   box-shadow: 0 12px 20px -16px color-mix(in srgb, var(--theme-accent) 70%, transparent);
+}
+
+.vault-press,
+button,
+a,
+select,
+input,
+label {
+  touch-action: manipulation;
 }
 
 .vault-toolbar,
@@ -153,7 +146,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overscroll-behavior: contain;
 }
 
 .media-details-panel {
@@ -163,6 +158,7 @@ body {
   width: calc(100% - 1.5rem);
   max-width: 32rem;
   border-radius: 1rem;
+  overscroll-behavior-y: contain;
 }
 
 @media (min-width: 640px) {

@@ -1,8 +1,12 @@
 "use client";
 
+import { UpdateAvailableBanner } from "@/components/molecules/UpdateAvailableBanner";
 import { useServiceWorker } from "@/hooks/useServiceWorker";
 
 export function ServiceWorkerRegister() {
-  useServiceWorker();
-  return null;
+  const { updateReady, applyUpdate } = useServiceWorker();
+  if (!updateReady) {
+    return null;
+  }
+  return <UpdateAvailableBanner onRefresh={applyUpdate} />;
 }

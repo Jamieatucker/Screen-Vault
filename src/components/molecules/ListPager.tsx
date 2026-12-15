@@ -23,7 +23,7 @@ export function ListPager({
       <label className="flex flex-col items-center text-sm text-lions-silver sm:flex-row sm:items-center">
         Entries per page
         <select
-          className="mt-1 min-h-11 w-28 rounded-lg border border-lions-silver bg-lions-navy px-3 text-center text-lions-white sm:ml-2 sm:mt-0 sm:w-auto sm:text-left"
+          className="mt-1 min-h-11 w-28 rounded-lg border border-lions-silver bg-lions-navy px-3 text-center text-base text-lions-white sm:ml-2 sm:mt-0 sm:w-auto sm:text-left"
           value={pageSize}
           onChange={(event) => onPageSizeChange(parsePageSize(event.target.value))}
         >

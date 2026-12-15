@@ -1,11 +1,10 @@
-const CACHE_NAME = "screenvault-shell-v13";
+const CACHE_NAME = "screenvault-shell-v14";
 const PRECACHE = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
-  "./sw.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -18,7 +17,7 @@ self.addEventListener("install", (event) => {
           }),
         ),
       ),
-    ).then(() => self.skipWaiting()),
+    ),
   );
 });
 
@@ -30,6 +29,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") {
@@ -37,6 +42,12 @@ self.addEventListener("fetch", (event) => {
   }
 
   const url = new URL(request.url);
+  // Always fetch a fresh worker so updates are not stuck behind cache-first.
+  if (url.pathname.endsWith("/sw.js") || url.pathname.endsWith("sw.js")) {
+    event.respondWith(fetch(request));
+    return;
+  }
+
   const isCatalog =
     url.hostname.includes("jikan.moe") ||
     url.hostname.includes("tenrai.org") ||

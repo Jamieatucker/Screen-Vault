@@ -118,7 +118,7 @@ export function MediaCard({
             <label className="block text-sm text-lions-silver">
               Move to
               <select
-                className="mt-1 min-h-11 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-lions-white"
+                className="mt-1 min-h-11 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-base text-lions-white"
                 value={shelf}
                 onChange={(event) => {
                   const nextShelf = event.target.value;
@@ -143,7 +143,7 @@ export function MediaCard({
             <label className="block text-sm text-lions-silver">
               Add to
               <select
-                className="mt-1 min-h-11 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-lions-white"
+                className="mt-1 min-h-11 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-base text-lions-white"
                 value={addShelf}
                 disabled={saved || busy}
                 aria-label={`Choose a list for ${item.title}`}

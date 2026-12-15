@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import { BarChart, DonutChart } from "@/components/organisms/StatsCharts";
 import { MEDIA_LABELS, SHELF_LABELS } from "@/lib/constants";
 import {
@@ -15,11 +16,11 @@ interface StatsSectionProps {
   ready: boolean;
 }
 
-export function StatsSection({ state, ready }: StatsSectionProps) {
-  const stats = summarizeWatchStats(state);
-  const libraryBars = mediaTypeBarData(stats);
-  const watchedBars = watchedBarData(stats);
-  const shelfSlices = shelfPieData(stats);
+function StatsSectionComponent({ state, ready }: StatsSectionProps) {
+  const stats = useMemo(() => summarizeWatchStats(state), [state]);
+  const libraryBars = useMemo(() => mediaTypeBarData(stats), [stats]);
+  const watchedBars = useMemo(() => watchedBarData(stats), [stats]);
+  const shelfSlices = useMemo(() => shelfPieData(stats), [stats]);
 
   return (
     <section className="space-y-4" aria-labelledby="stats-heading">
@@ -111,3 +112,5 @@ function StatTile({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+export const StatsSection = memo(StatsSectionComponent);

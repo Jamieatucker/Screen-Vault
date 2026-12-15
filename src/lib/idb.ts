@@ -73,10 +73,15 @@ export async function loadPersistedState(
 export async function savePersistedState(
   storage: Pick<Storage, "getItem" | "setItem"> | null,
   state: ScreenVaultState,
-  options: { allowEmpty?: boolean } = {},
+  options: { allowEmpty?: boolean; knownExisting?: ScreenVaultState } = {},
 ): Promise<void> {
   await enqueuePersist(async () => {
-    const existing = await loadPersistedState(storage);
+    // Hot path: callers that already hold the in-memory vault skip a full IDB/localStorage
+    // re-parse on every progress tap. pagehide flush still passes knownExisting.
+    const existing =
+      options.knownExisting !== undefined
+        ? options.knownExisting
+        : await loadPersistedState(storage);
     if (!canOverwriteVault(existing, state, options.allowEmpty === true)) {
       return;
     }

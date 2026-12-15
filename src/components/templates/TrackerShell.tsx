@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { ListPager } from "@/components/molecules/ListPager";
 import { ShelfNav } from "@/components/molecules/ShelfNav";
 import { Toast } from "@/components/molecules/Toast";
@@ -12,14 +12,19 @@ import { MediaDetailsModal } from "@/components/organisms/MediaDetailsModal";
 import { MediaGrid } from "@/components/organisms/MediaGrid";
 import { MediaTabs } from "@/components/organisms/MediaTabs";
 import { SearchPanel } from "@/components/organisms/SearchPanel";
-import { StatsSection } from "@/components/organisms/StatsSection";
 import { MEDIA_LABELS, SHELF_LABELS } from "@/lib/constants";
+import { emptyShelfTitle } from "@/lib/empty-shelf-copy";
 import { paginate } from "@/lib/pagination";
 import { enrichMediaItem } from "@/lib/search";
 import { firstOccupiedShelf } from "@/lib/shelf-preference";
 import { useViewPrefs } from "@/hooks/useViewPrefs";
 import type { useWatchlist } from "@/hooks/useWatchlist";
 import type { MediaItem, MediaType, WatchEntry, WatchShelf } from "@/types/media";
+
+const StatsSection = lazy(async () => {
+  const mod = await import("@/components/organisms/StatsSection");
+  return { default: mod.StatsSection };
+});
 
 type WatchlistApi = ReturnType<typeof useWatchlist>;
 
@@ -36,11 +41,11 @@ export function TrackerShell({ mediaType, onMediaTypeChange, watchlist }: Tracke
   const [shelf, setShelf] = useState<WatchShelf>(() =>
     ready ? firstOccupiedShelf(state.entries, mediaType) : "watching",
   );
-  const [query, setQuery] = useState("");
   const [addingId, setAddingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [, startShelfTransition] = useTransition();
 
   const entries = list(mediaType, shelf);
   const paged = paginate(entries, page, prefs.pageSize);
@@ -66,7 +71,7 @@ export function TrackerShell({ mediaType, onMediaTypeChange, watchlist }: Tracke
   useEffect(() => {
     setPage(1);
     setDetailsId(null);
-  }, [shelf, prefs.pageSize, prefs.shelfView]);
+  }, [prefs.pageSize, prefs.shelfView]);
 
   useEffect(() => {
     if (detailsId && !get(detailsId)) {
@@ -74,18 +79,28 @@ export function TrackerShell({ mediaType, onMediaTypeChange, watchlist }: Tracke
     }
   }, [detailsId, get, state.entries]);
 
+  function selectShelf(nextShelf: WatchShelf) {
+    // Reset page in the same event so the first paint is already page 1.
+    startShelfTransition(() => {
+      setShelf(nextShelf);
+      setPage(1);
+      setDetailsId(null);
+    });
+  }
+
   async function handleAdd(item: MediaItem, nextShelf: WatchShelf) {
     if (!ready) {
       return;
     }
     setAddingId(item.id);
+    // Optimistic: put the search hit on the shelf immediately, then enrich metadata.
+    addItem(item, nextShelf);
+    setToast(`${item.title} added to ${SHELF_LABELS[nextShelf]}`);
     try {
       const detailed = await enrichMediaItem(item);
       addItem(detailed, nextShelf);
-      setToast(`${detailed.title} added to ${SHELF_LABELS[nextShelf]}`);
     } catch {
-      addItem(item, nextShelf);
-      setToast(`${item.title} added to ${SHELF_LABELS[nextShelf]} with catalog basics`);
+      // Basics already saved; enrichment is best-effort.
     } finally {
       setAddingId(null);
       window.setTimeout(() => setToast(null), 2400);
@@ -106,7 +121,7 @@ export function TrackerShell({ mediaType, onMediaTypeChange, watchlist }: Tracke
         key={entry.item.id}
         item={entry.item}
         shelf={entry.shelf}
-        saved={Boolean(get(entry.item.id))}
+        saved
         episodesWatched={entry.episodesWatched}
         userRating={entry.userRating}
         onMove={(nextShelf) => changeShelf(entry.item.id, nextShelf)}
@@ -123,8 +138,6 @@ export function TrackerShell({ mediaType, onMediaTypeChange, watchlist }: Tracke
       <MediaTabs active={mediaType} onChange={onMediaTypeChange} />
       <SearchPanel
         mediaType={mediaType}
-        query={query}
-        onQueryChange={setQuery}
         savedIds={savedIds}
         addingId={addingId}
         searchView={prefs.searchView}
@@ -145,12 +158,12 @@ export function TrackerShell({ mediaType, onMediaTypeChange, watchlist }: Tracke
           </h1>
           <ViewToggle value={prefs.shelfView} onChange={setShelfView} label="Saved list layout" />
         </div>
-        <ShelfNav active={shelf} onChange={setShelf} />
+        <ShelfNav active={shelf} onChange={selectShelf} />
         {!ready ? (
           <p className="text-center text-sm text-lions-silver">Loading your vault...</p>
         ) : entries.length === 0 ? (
           <EmptyShelf
-            title={`No ${MEDIA_LABELS[mediaType].toLowerCase()} on ${SHELF_LABELS[shelf]}`}
+            title={emptyShelfTitle(mediaType, shelf)}
             body="Search above, choose a list, and add a title. Plan to Watch is the default list."
           />
         ) : (
@@ -202,7 +215,11 @@ export function TrackerShell({ mediaType, onMediaTypeChange, watchlist }: Tracke
           </div>
         )}
       </section>
-      <StatsSection state={state} ready={ready} />
+      <Suspense
+        fallback={<p className="text-center text-sm text-lions-silver">Loading watch stats...</p>}
+      >
+        <StatsSection state={state} ready={ready} />
+      </Suspense>
       <Toast message={toast} />
       {detailsEntry ? (
         <MediaDetailsModal

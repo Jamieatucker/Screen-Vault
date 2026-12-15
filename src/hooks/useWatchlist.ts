@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, startTransition } from "react";
 import { DEFAULT_SHELF } from "@/lib/constants";
 import { loadPersistedState, savePersistedState } from "@/lib/idb";
 import { requestPersistentStorage } from "@/lib/offline";
@@ -19,13 +19,51 @@ import {
 } from "@/lib/storage";
 import type { MediaItem, MediaType, WatchEntry, ScreenVaultState, WatchShelf } from "@/types/media";
 
+const SAVE_DEBOUNCE_MS = 280;
+
 export function useWatchlist() {
   const [state, setState] = useState<ScreenVaultState>(emptyState);
   const [ready, setReady] = useState(false);
   const [storageProtected, setStorageProtected] = useState(false);
   const stateRef = useRef(state);
   const readyRef = useRef(false);
+  const lastFlushedRef = useRef<ScreenVaultState>(emptyState());
+  const saveTimerRef = useRef<number | null>(null);
+  const pendingSaveRef = useRef<ScreenVaultState | null>(null);
   stateRef.current = state;
+
+  const flushPendingSave = useCallback((immediateState?: ScreenVaultState) => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    const next = immediateState ?? pendingSaveRef.current;
+    pendingSaveRef.current = null;
+    if (!next || !readyRef.current) {
+      return;
+    }
+    const knownExisting = lastFlushedRef.current;
+    void savePersistedState(window.localStorage, next, {
+      allowEmpty: true,
+      knownExisting,
+    }).then(() => {
+      lastFlushedRef.current = next;
+    });
+  }, []);
+
+  const scheduleSave = useCallback(
+    (next: ScreenVaultState) => {
+      pendingSaveRef.current = next;
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+      saveTimerRef.current = window.setTimeout(() => {
+        saveTimerRef.current = null;
+        flushPendingSave();
+      }, SAVE_DEBOUNCE_MS);
+    },
+    [flushPendingSave],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -43,17 +81,18 @@ export function useWatchlist() {
         return;
       }
       stateRef.current = loaded;
+      lastFlushedRef.current = loaded;
       setState(loaded);
       readyRef.current = true;
       setReady(true);
-      void savePersistedState(window.localStorage, loaded);
+      void savePersistedState(window.localStorage, loaded, { knownExisting: loaded });
     });
 
     const flush = () => {
       if (!readyRef.current) {
         return;
       }
-      void savePersistedState(window.localStorage, stateRef.current, { allowEmpty: true });
+      flushPendingSave(stateRef.current);
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
@@ -68,15 +107,25 @@ export function useWatchlist() {
       window.removeEventListener("pointerdown", protect);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
     };
-  }, []);
+  }, [flushPendingSave]);
 
-  const persist = useCallback((updater: (current: ScreenVaultState) => ScreenVaultState) => {
-    const next = updater(stateRef.current);
-    stateRef.current = next;
-    setState(next);
-    void savePersistedState(window.localStorage, next, { allowEmpty: true });
-  }, []);
+  const persist = useCallback(
+    (updater: (current: ScreenVaultState) => ScreenVaultState, options?: { transition?: boolean }) => {
+      const next = updater(stateRef.current);
+      stateRef.current = next;
+      if (options?.transition) {
+        startTransition(() => setState(next));
+      } else {
+        setState(next);
+      }
+      scheduleSave(next);
+    },
+    [scheduleSave],
+  );
 
   const addItem = useCallback(
     (item: MediaItem, shelf: WatchShelf = DEFAULT_SHELF) => {
@@ -140,11 +189,14 @@ export function useWatchlist() {
   const importEntries = useCallback(
     (imported: WatchEntry[]) => {
       let summary = { added: 0, skipped: 0 };
-      persist((current) => {
-        const merged = mergeImportedEntries(current.entries, imported);
-        summary = { added: merged.added, skipped: merged.skipped };
-        return { version: 1, entries: merged.entries };
-      });
+      persist(
+        (current) => {
+          const merged = mergeImportedEntries(current.entries, imported);
+          summary = { added: merged.added, skipped: merged.skipped };
+          return { version: 1, entries: merged.entries };
+        },
+        { transition: true },
+      );
       return summary;
     },
     [persist],
@@ -153,11 +205,14 @@ export function useWatchlist() {
   const importEntriesUpsert = useCallback(
     (imported: WatchEntry[]) => {
       let summary = { added: 0, updated: 0 };
-      persist((current) => {
-        const merged = upsertImportedEntries(current.entries, imported);
-        summary = { added: merged.added, updated: merged.updated };
-        return { version: 1, entries: merged.entries };
-      });
+      persist(
+        (current) => {
+          const merged = upsertImportedEntries(current.entries, imported);
+          summary = { added: merged.added, updated: merged.updated };
+          return { version: 1, entries: merged.entries };
+        },
+        { transition: true },
+      );
       return summary;
     },
     [persist],

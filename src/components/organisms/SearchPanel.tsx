@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Button } from "@/components/atoms/Button";
 import { SearchBar } from "@/components/molecules/SearchBar";
 import { ViewToggle } from "@/components/molecules/ViewToggle";
@@ -17,9 +17,7 @@ import type { MediaItem, MediaType, WatchEntry, WatchShelf } from "@/types/media
 
 interface SearchPanelProps {
   mediaType: MediaType;
-  query: string;
-  onQueryChange: (value: string) => void;
-  savedIds: Set<string>;
+  savedIds: ReadonlySet<string>;
   addingId: string | null;
   searchView: ListView;
   onSearchViewChange: (view: ListView) => void;
@@ -31,10 +29,8 @@ interface SearchPanelProps {
   onRemoveSaved: (itemId: string) => void;
 }
 
-export function SearchPanel({
+function SearchPanelComponent({
   mediaType,
-  query,
-  onQueryChange,
   savedIds,
   addingId,
   searchView,
@@ -46,12 +42,16 @@ export function SearchPanel({
   onRateSaved,
   onRemoveSaved,
 }: SearchPanelProps) {
+  // Local query keeps keystrokes out of TrackerShell / shelf / stats re-renders.
+  const [query, setQuery] = useState("");
   const { results, loading, error } = useMediaSearch(mediaType, query);
   const [detailsItem, setDetailsItem] = useState<MediaItem | null>(null);
   const label = MEDIA_LABELS[mediaType];
   const compact = searchView === "compact";
   const detailsEntry = detailsItem ? getEntry(detailsItem.id) : undefined;
   const detailsSaved = detailsItem ? savedIds.has(detailsItem.id) : false;
+  const showSkeleton = loading && results.length === 0;
+  const showStaleHint = loading && results.length > 0;
 
   return (
     <section className="vault-enter space-y-3" aria-labelledby="search-heading">
@@ -63,15 +63,20 @@ export function SearchPanel({
       </div>
       <SearchBar
         value={query}
-        onChange={onQueryChange}
+        onChange={setQuery}
         label={`Find ${label.toLowerCase()}`}
         placeholder={`Search ${label.toLowerCase()} titles`}
       />
-      {loading ? (
+      {showSkeleton ? (
         <div role="status" aria-live="polite">
           <span className="sr-only">Searching catalogs</span>
           <SearchSkeleton />
         </div>
+      ) : null}
+      {showStaleHint ? (
+        <p className="text-center text-sm text-lions-silver" role="status" aria-live="polite">
+          Updating results…
+        </p>
       ) : null}
       {error ? (
         <p className="rounded-lg border border-lions-silver/40 bg-lions-panel px-3 py-2 text-sm text-lions-silver">
@@ -83,7 +88,7 @@ export function SearchPanel({
       {!loading && query.trim().length >= 2 && results.length === 0 && !error ? (
         <p className="text-center text-sm text-lions-silver">No matches yet. Try another title.</p>
       ) : null}
-      {!loading && results.length > 0 && compact ? (
+      {results.length > 0 && compact ? (
         <div className="space-y-2" data-view="compact-search">
           {results.map((item) => {
             const saved = savedIds.has(item.id);
@@ -116,7 +121,7 @@ export function SearchPanel({
           })}
         </div>
       ) : null}
-      {!loading && results.length > 0 && !compact ? (
+      {results.length > 0 && !compact ? (
         <MediaGrid>
           {results.map((item) => (
             <MediaCard
@@ -172,3 +177,5 @@ export function SearchPanel({
     </section>
   );
 }
+
+export const SearchPanel = memo(SearchPanelComponent);

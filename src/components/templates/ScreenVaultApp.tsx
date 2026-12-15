@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { InstallPrompt } from "@/components/molecules/InstallPrompt";
 import { OfflineNotice } from "@/components/molecules/OfflineNotice";
 import { AppHeader } from "@/components/organisms/AppHeader";
 import { MediaTabs } from "@/components/organisms/MediaTabs";
 import { SettingsPanel } from "@/components/organisms/SettingsPanel";
-import { StatsSection } from "@/components/organisms/StatsSection";
 import { TrackerShell } from "@/components/templates/TrackerShell";
 import { APP_NAME, MEDIA_LABELS } from "@/lib/constants";
 import { useTheme } from "@/hooks/useTheme";
 import { useWatchlist } from "@/hooks/useWatchlist";
 import { isMediaType, MEDIA_TYPES, type MediaType } from "@/types/media";
+
+const StatsSection = lazy(async () => {
+  const mod = await import("@/components/organisms/StatsSection");
+  return { default: mod.StatsSection };
+});
 
 type AppView = MediaType | "stats" | "settings" | null;
 
@@ -20,6 +25,10 @@ function viewFromHash(): AppView {
     return hash;
   }
   return isMediaType(hash) ? hash : null;
+}
+
+function StatsFallback() {
+  return <p className="text-center text-sm text-lions-silver">Loading watch stats...</p>;
 }
 
 export function ScreenVaultApp() {
@@ -80,7 +89,9 @@ export function ScreenVaultApp() {
       >
         View watch stats
       </button>
-      <StatsSection state={state} ready={ready} />
+      <Suspense fallback={<StatsFallback />}>
+        <StatsSection state={state} ready={ready} />
+      </Suspense>
     </div>
   );
 
@@ -88,7 +99,9 @@ export function ScreenVaultApp() {
     content = (
       <div className="space-y-6">
         <MediaTabs onChange={openTab} />
-        <StatsSection state={state} ready={ready} />
+        <Suspense fallback={<StatsFallback />}>
+          <StatsSection state={state} ready={ready} />
+        </Suspense>
       </div>
     );
   } else if (view === "settings") {
@@ -128,6 +141,7 @@ export function ScreenVaultApp() {
       />
       <main className="mx-auto max-w-5xl px-4 py-6">
         <OfflineNotice />
+        <InstallPrompt />
         {content}
       </main>
     </>

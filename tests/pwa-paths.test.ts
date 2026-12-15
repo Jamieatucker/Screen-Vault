@@ -21,7 +21,7 @@ describe("PWA relative paths", () => {
     expect(sw.includes('"./manifest.json"')).toBe(true);
     expect(sw.includes("tenrai.org")).toBe(true);
     expect(sw.includes("freeapi.pro")).toBe(true);
-    expect(sw.includes("screenvault-shell-v13")).toBe(true);
+    expect(sw.includes("screenvault-shell-v14")).toBe(true);
     expect(sw.includes('request.mode === "navigate"')).toBe(true);
   });
 

@@ -57,7 +57,7 @@ export function AnilistUsernameImportSection({
       <label className="block text-sm text-lions-silver">
         AniList username
         <input
-          className="mt-1 min-h-11 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-lions-white"
+          className="mt-1 min-h-11 w-full rounded-lg border border-lions-silver bg-lions-navy px-3 text-base text-lions-white"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           placeholder="username"
