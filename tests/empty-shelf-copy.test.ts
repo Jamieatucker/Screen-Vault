@@ -11,7 +11,9 @@ describe("emptyShelfTitle", () => {
     expect(emptyShelfTitle("anime", "on_hold")).toBe("No Anime On Hold");
     expect(emptyShelfTitle("anime", "watching")).toBe("No Anime Watching");
     expect(emptyShelfTitle("tv", "completed")).toBe("No TV Shows Completed");
-    expect(emptyShelfTitle("movie", "plan_to_watch")).toBe("No Movies Plan to Watch");
+    expect(emptyShelfTitle("movie", "plan_to_watch")).toBe("No Movies Planned to Watch");
+    expect(emptyShelfTitle("anime", "plan_to_watch")).toBe("No Anime Planned to Watch");
+    expect(emptyShelfTitle("tv", "plan_to_watch")).toBe("No TV Shows Planned to Watch");
     expect(emptyShelfTitle("movie", "dropped")).toBe("No Movies Dropped");
   });
 
