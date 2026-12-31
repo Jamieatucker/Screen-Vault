@@ -29,7 +29,8 @@ body {
 }
 
 html {
-  scroll-padding-top: 8.5rem;
+  scroll-padding-top: 5.5rem;
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
 body {
@@ -55,20 +56,51 @@ body {
   outline-offset: 2px;
 }
 
+.vault-skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 60;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+}
+
+.vault-skip-link:focus {
+  transform: translateY(0);
+}
+
+.vault-app {
+  min-height: 100%;
+}
+
 .vault-header {
   padding-top: env(safe-area-inset-top);
   box-shadow: 0 8px 24px -18px color-mix(in srgb, var(--theme-accent) 70%, transparent);
 }
 
-.vault-tabs {
-  position: sticky;
-  top: 4.25rem;
-  z-index: 30;
-  margin-left: -1rem;
-  margin-right: -1rem;
-  padding: 0.5rem 1rem;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 12px 20px -16px color-mix(in srgb, var(--theme-accent) 70%, transparent);
+.vault-main {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+.vault-tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid color-mix(in srgb, var(--theme-muted) 40%, transparent);
+  background: color-mix(in srgb, var(--theme-bg) 92%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 -10px 24px -18px color-mix(in srgb, var(--theme-accent) 70%, transparent);
+}
+
+.vault-tabbar-item {
+  min-height: 3.25rem;
 }
 
 .vault-press,
@@ -85,24 +117,17 @@ label {
   width: 100%;
 }
 
-.vault-card,
 .vault-row,
 .vault-press {
   transform: translateZ(0);
 }
 
-.vault-card,
 .vault-row {
   content-visibility: auto;
-  contain-intrinsic-size: 1px 280px;
+  contain-intrinsic-size: 1px 80px;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.vault-row {
-  contain-intrinsic-size: 1px 80px;
-}
-
-.vault-card:hover,
 .vault-row:hover {
   transform: translate3d(0, -2px, 0);
 }
@@ -122,6 +147,7 @@ label {
 
 .vault-toast {
   pointer-events: none;
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
   transform: translate3d(-50%, 0, 0);
   animation: vaultToast 200ms ease both;
 }
@@ -130,7 +156,8 @@ label {
   position: fixed;
   inset: 0;
   z-index: 50;
-  margin: 0;
+  /* UA dialog:modal margin is auto/12px and can push the sheet past the viewport. */
+  margin: 0 !important;
   max-width: none;
   max-height: none;
   width: 100%;
@@ -146,29 +173,29 @@ label {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem
+    max(0.75rem, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
 
 .media-details-panel {
   height: auto;
-  max-height: min(90dvh, 40rem);
-  margin-inline: 0.75rem;
-  width: calc(100% - 1.5rem);
+  max-height: min(
+    92dvh,
+    40rem,
+    calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.5rem)
+  );
+  margin-inline: 0;
+  width: 100%;
   max-width: 32rem;
   border-radius: 1rem;
+  padding-bottom: 0;
   overscroll-behavior-y: contain;
 }
 
 @media (min-width: 640px) {
   .media-details-dialog[open] {
     padding: 1.25rem;
-  }
-
-  .media-details-panel {
-    margin-inline: 1rem;
-    width: 100%;
   }
 }
 

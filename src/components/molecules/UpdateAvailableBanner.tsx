@@ -5,7 +5,7 @@ interface UpdateAvailableBannerProps {
 export function UpdateAvailableBanner({ onRefresh }: UpdateAvailableBannerProps) {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2"
+      className="mx-auto flex w-full max-w-5xl justify-center px-4 pt-3"
       role="status"
       aria-live="polite"
     >

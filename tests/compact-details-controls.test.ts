@@ -14,7 +14,8 @@ describe("compact details controls", () => {
   it("sizes the modal panel to its content with a dimmed backdrop", () => {
     const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
     expect(css).toMatch(/\.media-details-panel\s*\{[^}]*height:\s*auto/s);
-    expect(css).toContain("max-height: min(90dvh, 40rem)");
+    expect(css).toContain("92dvh");
+    expect(css).toContain("align-items: center");
     expect(css).toContain(".media-details-dialog::backdrop");
     expect(css).not.toContain("height: 100dvh");
   });

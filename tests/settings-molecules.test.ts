@@ -11,6 +11,7 @@ describe("Settings molecules (S3)", () => {
     expect(panel).toContain("AnilistUsernameImportSection");
     expect(panel).toContain("AnilistJsonImportSection");
     expect(panel).toContain("VaultBackupSection");
+    expect(panel).toContain("StatsSection");
     expect(panel).not.toContain("processAnilistAnimeListJson");
     expect(panel).not.toContain("fetchAnilistAnimeList");
   });

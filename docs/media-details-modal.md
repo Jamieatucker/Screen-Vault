@@ -2,7 +2,7 @@
 
 ## Summary
 
-Tapping **Details** on compact shelves, card shelves, or search results opens an AniList-style popup modal. The modal shows cover art, title, episodes, studio, catalog rating (via dense `MediaFacts`), and either vault controls or add-to-shelf controls. On phones and desktop the panel sizes to its content (centered over a dimmed backdrop), with a side-by-side cover/meta row and compact progress/rating controls. Escape, Close, and backdrop click dismiss it.
+Tapping **Details** on compact shelves or search results opens an AniList-style popup modal. The modal shows cover art, title, episodes, studio, catalog rating (via dense `MediaFacts`), and either vault controls or add-to-shelf controls. On phones and desktop the panel sizes to its content (centered over a dimmed backdrop), with a side-by-side cover/meta row and compact progress/rating controls. Escape, Close, and backdrop click dismiss it.
 
 ## User journey
 
@@ -17,9 +17,8 @@ See [diagrams/media-details-modal.md](../diagrams/media-details-modal.md).
 | Progress | `src/components/molecules/CompactEpisodeProgress.tsx` | Single-row − / count / + for modal height |
 | Rating | `src/components/molecules/CompactUserRating.tsx` | Slim slider + clear link for modal height |
 | Facts | `src/components/molecules/MediaFacts.tsx` | `layout="dense"` for modal metadata |
-| Shelf host | `src/components/templates/TrackerShell.tsx` | `detailsId` state; compact/card Details open modal |
-| Search host | `src/components/organisms/SearchPanel.tsx` | Details on compact rows and cards; modal add/edit |
-| Card | `src/components/organisms/MediaCard.tsx` | Optional `onDetails`; no inline Compact collapse |
+| Shelf host | `src/components/templates/TrackerShell.tsx` | `detailsId` state; compact Details open modal |
+| Search host | `src/components/organisms/SearchPanel.tsx` | Details on compact rows; modal add/edit |
 | Styles | `src/app/globals.css` | `.media-details-dialog` + backdrop |
 | Tests | `tests/media-details-modal.test.ts`, `tests/compact-view.test.ts` | Structure, security, wiring |
 

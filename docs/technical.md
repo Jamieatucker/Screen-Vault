@@ -5,7 +5,7 @@
 | Area | Choice |
 | --- | --- |
 | UI | React 19, Next.js App Router, TypeScript strict |
-| Styling | Tailwind CSS with Lions tokens |
+| Styling | Tailwind CSS with Lions tokens, shadcn-style `cn` / CVA primitives, Motion for tab fades |
 | Charts | D3 v7 for stats bars and shelf donut |
 | Persistence | IndexedDB vault store with `localStorage` backup key `screenvault.v1` |
 | Catalogs | Jikan `https://api.jikan.moe/v4`, Tenrai `https://api.tenrai.org/v1`, AniList GraphQL, TV Maze `https://api.tvmaze.com`, FM-DB `https://imdb.iamidiotareyoutoo.com`, FreeAPI `https://freeapi.pro/api/msearch` |
@@ -37,21 +37,21 @@ Node 22 is available in this environment. Python 3.8+ is enough for the scripts.
 7. **Fetch hardening.** Catalog GETs send `Accept` only, abort on timeout, retry 429/5xx, and classify timeout vs browser network/CORS failures.
 8. **Episode progress.** `WatchEntry.episodesWatched` is clamped to `episodeCount` when that count is known. Adding or moving a title to Completed sets watched episodes to the known total via `progressForShelf` (no change when the catalog has no episode count).
 9. **Personal ratings.** `WatchEntry.userRating` is `null` or a 1–10 score on 0.5 steps. Catalog scores stay on `MediaItem.rating`.
-10. **Shelf on add.** Search cards expose the five shelves. `upsertEntry` still defaults to Plan to Watch when the caller omits a shelf.
-10a. **Shelf on land.** `firstOccupiedShelf` (`src/lib/shelf-preference.ts`) returns the first occupied shelf for the open media type. `TrackerShell` applies it on mount / vault ready so landing skips empty Watching when titles live elsewhere. Manual shelf clicks are not overridden by later vault mutations.
+10. **Shelf on add.** Search Add uses Plan to Watch. Details still expose the five shelves. `upsertEntry` still defaults to Plan to Watch when the caller omits a shelf.
+10a. **Shelf on land.** `firstOccupiedShelf` (`src/lib/shelf-preference.ts`) returns the first occupied shelf for the open media type. After view prefs load, `TrackerShell` restores saved dropdowns for that media type, or opens the first occupied shelf on a first visit. Manual dropdown toggles persist in `screenvault.view.v1` and are not overridden by later vault mutations.
 11. **Stats.** `summarizeWatchStats` is a pure function. D3 reads those counts in client components.
 12. **No `any`.** Unknown JSON is narrowed with type guards.
 13. **Relative PWA paths.** Manifest, service worker, and layout links use `./`.
 14. **Themes.** CSS variables drive animated gradients for red, yellow, green, black, blue, white, purple, and pink.
 15. **AniList import.** Public `MediaListCollection` queries map AniList statuses onto the five shelves and persist the result locally (add/skip). Settings also accepts AniList GDPR downloads (`user` + `lists`) or GraphQL JSON: size-capped parse, local + optional remote denylist, GDPR `series_id` enrichment via batched AniList media queries, then `upsertImportedEntries`. GraphQL dumps with nested media work offline; GDPR needs the network once for titles/covers.
-16. **Compact search and shelves.** Search and saved shelves default to compact (`screenvault.view.v1`). Compact rows show cover art, title, and `episodeCountLabel`. Search compact Add uses Plan to Watch. Details opens `MediaDetailsModal` (`<dialog>`) as a content-sized centered panel over a dimmed backdrop, with dense facts and compact progress/rating controls. Cards remain available via the layout toggle.
-17. **Pagination.** `paginate` slices the current shelf. Page sizes are 5, 10, 25, and 50. Prefs live in `screenvault.view.v1`.
-18. **Motion.** CSS animations use transform and opacity. Compact rows set `content-visibility: auto`. Reduced motion disables animation and transition. Media tabs stay sticky under the header, and toasts use `pointer-events: none`.
-19. **Tab chrome.** `.vault-tabs` uses `margin-left/right: -1rem` and `padding: 0.5rem 1rem` so the sticky bar spans the main column. The bar has no `background` fill. Blur and box-shadow remain. `100vw` is unused because it can shift the row when a scrollbar is present.
-20. **Mobile centering.** Cards/Compact toolbars, shelf chips, pager controls, search labels, and Stats/Settings headings center on phones. Desktop keeps the heading on the left and the toggle on the right.
-21. **Offline list.** Saved shelves stay on the device. Search and a first AniList import show a network-needed message while offline. The PWA shell cache is `screenvault-shell-v14` (no cached `sw.js`; updates prompt “New version — Refresh”). Accent-filled controls use `--theme-on-accent`, so the white theme Settings label stays white on the dark accent gradient.
-23. **Responsiveness.** Search query state lives in `SearchPanel`. Stale search results stay visible while a debounced fetch runs. Adds land on the shelf before enrichment. Vault writes debounce (~280ms) and pass `knownExisting` so progress taps skip a full IDB reparse. Stats charts lazy-load. Gradients are static; motion uses transform/opacity. Viewport uses `dvh` + `viewport-fit=cover` with safe-area padding and `touch-action: manipulation`.
+16. **Compact search and shelves.** Search and saved shelves always use compact rows of cover art, title, and `episodeCountLabel`. Search Add uses Plan to Watch. Details opens `MediaDetailsModal`. The Cards/Compact toggle is removed.
+17. **Pagination.** `paginate` slices an open shelf. Page sizes are 5, 10, 25, and 50. Prefs live in `screenvault.view.v1` with open dropdowns per media type. That key is separate from the vault key `screenvault.v1`. The pager renders once at the bottom and only when the shelf has titles. The page label is centered in a three-column grid.
+18. **Motion.** CSS animations use transform and opacity. Compact rows set `content-visibility: auto`. Reduced motion disables animation and transition. Tab changes fade with Motion. Toasts use `pointer-events: none`.
+19. **Tab chrome.** `.vault-tabbar` is a fixed bottom bar with four icon tabs, safe-area padding, and blur. Anime uses katakana ア, TV a screen, Movies a clapperboard, and Settings a gear. `.vault-main` pads content above the bar so the last row stays visible. `100vw` is unused.
+20. **Shelf dropdowns.** Each media tab lists the five shelves as MyAniList-style accordions. Landing restores saved open sections or opens the first occupied shelf. Closing a section hides its entries.
+21. **Offline list.** Saved shelves stay on the device. Search and a first AniList import show a network-needed message while offline. The PWA shell cache is `screenvault-shell-v21` (no cached `sw.js`; updates prompt “New version — Refresh”). Accent-filled controls use `--theme-on-accent`, so the active tab icon stays readable on the accent fill. Catalog search stays network-only and never writes the vault.
 22. **Vault safety.** Empty writes cannot replace a populated vault unless the user deleted the last title or restored a backup. Catalog fetches stay network-only. Settings can download or restore `screen-vault-backup.json`. GitHub Pages deploys `out/` from `.github/workflows/pages.yml`.
+23. **Responsiveness.** Search query state lives in `SearchPanel`. Stale search results stay visible while a debounced fetch runs. Adds land on the shelf before enrichment. Vault writes debounce (~280ms) and pass `knownExisting` so progress taps skip a full IDB reparse. Stats charts lazy-load. Closed shelf dropdowns skip pagination. Gradients are static; motion uses transform/opacity. Viewport uses `dvh` + `viewport-fit=cover` with safe-area padding and `touch-action: manipulation`.
 
 ## Design patterns
 
@@ -70,7 +70,7 @@ Node 22 is available in this environment. Python 3.8+ is enough for the scripts.
 - GitHub Pages has no Node server. Dynamic Next.js features are unused.
 - Rotten Tomatoes has no free public API in this brief.
 - Legacy stored items may omit `format` and `userRating`. Schema parse fills `null`.
-- `.gitignore` keeps `.clinerules`, `.cursor`, `.next`, `node_modules`, `out`, `resources`, `scripts/generate_pwa_icons.py`, `tasks`, `docs/MasterPrompt_WebsiteConsultancy.pdf`, `docs/client-handoff.md`, and `specific_rule_files/` off the GitHub repo. GitHub Actions tests check the committed `public/icon-192.png` and `public/icon-512.png` files. The local icon test still reads `scripts/generate_pwa_icons.py` when that generator is present.
+- `.gitignore` keeps `.clinerules`, `.cursor`, `.cursor/rules`, `config`, `.next`, `node_modules`, `out`, `resources`, `scripts/generate_pwa_icons.py`, `tasks`, `docs/MasterPrompt_WebsiteConsultancy.pdf`, `docs/client-handoff.md`, and `specific_rule_files/` off the GitHub repo. GitHub Actions tests check the committed `public/icon-192.png` and `public/icon-512.png` files. The local icon test still reads `scripts/generate_pwa_icons.py` when that generator is present.
 - The service worker serves the cached `index.html` only for navigation requests. Catalog hosts stay network-only, with no cached catalog fallback. Missing asset fetches fail instead of receiving HTML.
 - Production hosting rebuilds `out/` with `npm run build`. GitHub Pages uses `.github/workflows/pages.yml` to publish that folder.
 
@@ -79,10 +79,10 @@ Node 22 is available in this environment. Python 3.8+ is enough for the scripts.
 | Source | Useful | Not used |
 | --- | --- | --- |
 | Gemini prompt | Mobile-first Tailwind, complete SPA, strict imports, hook-loop avoidance | Vite/CDN-only stack, XML dump, HashRouter, no CSS files |
-| Lovable prompt | Design tokens, small components, SEO, viewport, verify in preview | Vite lock-in, no Next.js/Python, discussion-first delay, shadcn requirement |
+| Lovable prompt | Design tokens, small components, SEO, viewport, verify in preview, shadcn-style tokens | Vite lock-in, no Next.js/Python, discussion-first delay |
 | Master prompt PDF | Next.js, Tailwind, Atomic Design, WCAG, GitHub Pages, handoff docs | Supabase/Postgres for a static v1 tracker |
 
-Chosen route: Next.js static PWA, Lovable-quality tokens and components, Gemini mobile-first completeness, master-prompt accessibility and hosting.
+Chosen route: Next.js static PWA, Lovable-quality tokens and shadcn-style primitives, Gemini mobile-first completeness, master-prompt accessibility and hosting.
 
 ## Colors
 
@@ -95,4 +95,4 @@ Default blue palette:
 
 Settings can switch to red, yellow, green, black, blue, white, purple, or pink animated gradients. Tailwind lion utilities read the live CSS variables, and `src/app/theme-overrides.css` keeps those utilities on the active palette.
 
-PWA icons show a TV inside an opened chest. Rebuild them with `python3 scripts/generate_pwa_icons.py`.
+PWA icons and the in-app header share a transparent opened chest with a screen-play mark inside. Rebuild them with `python3 scripts/generate_pwa_icons.py`.

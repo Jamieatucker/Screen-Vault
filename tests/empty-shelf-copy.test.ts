@@ -28,9 +28,9 @@ describe("emptyShelfTitle", () => {
     }
   });
 
-  it("is used by TrackerShell for EmptyShelf titles", () => {
-    const shell = readFileSync(path.join(root, "src/components/templates/TrackerShell.tsx"), "utf8");
-    expect(shell.includes("emptyShelfTitle")).toBe(true);
-    expect(shell.includes("toLowerCase()} on ${")).toBe(false);
+  it("is used by ShelfBoard for EmptyShelf titles", () => {
+    const board = readFileSync(path.join(root, "src/components/organisms/ShelfBoard.tsx"), "utf8");
+    expect(board.includes("emptyShelfTitle")).toBe(true);
+    expect(board.includes("toLowerCase()} on ${")).toBe(false);
   });
 });

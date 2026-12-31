@@ -16,9 +16,11 @@ next-env.d.ts
 # Local agent, tooling, generated, and planning files
 .clinerules
 .cursor/
+.cursor/rules/
 resources/
 scripts/
 tasks/
+config/
 
 # Private consultancy and handoff files
 docs/MasterPrompt_WebsiteConsultancy.pdf

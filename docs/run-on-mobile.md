@@ -15,7 +15,7 @@ Service workers and Add to Home Screen need HTTPS on a real phone. `http://local
 1. On the computer, run `npm install` and `npm run build`. Rebuild `out/` after app or service-worker changes so the phone receives the current shell cache.
 2. Upload the `out/` folder to GitHub Pages or Cloudflare Pages. If GitHub Pages is enabled for this repo, `.github/workflows/pages.yml` can publish `out/` after a push to `main`.
 3. Keep `manifest.json`, `sw.js`, `icon-192.png`, and `icon-512.png` in the site root. Those files use `./` paths so a GitHub Pages subfolder still works.
-4. Open the published URL on the phone. Confirm the page loads Anime, TV Shows, Movies, and Stats.
+4. Open the published URL on the phone. Confirm the bottom tabs load Anime, TV, Movies, and Settings.
 
 ## Preview from this computer
 
@@ -72,11 +72,12 @@ Clearing site data, or removing the installed app and its website data, deletes 
 
 ## Check that mobile layout works
 
-- The three media tabs stay on one row.
+- The four icon tabs stay pinned to the bottom of the screen.
 - Shelf chips wrap without a horizontal page scroll.
 - Search cards let you pick a list before adding a title.
 - Saved cards show episode progress, Move to, personal rating, and Remove without overflowing a phone-width screen.
-- Stats charts resize with the screen and keep the count labels readable.
+- The last shelf row stays above the tab bar and home indicator.
+- Stats charts in Settings resize with the screen and keep the count labels readable.
 
 ## Troubleshooting
 

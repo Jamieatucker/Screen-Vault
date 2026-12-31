@@ -18,31 +18,28 @@ describe("fluid motion styles", () => {
     expect(css.includes("content-visibility: auto")).toBe(true);
     expect(css.includes("prefers-reduced-motion: reduce")).toBe(true);
     expect(css.includes("scroll-padding-top")).toBe(true);
-    expect(css.includes(".vault-tabs")).toBe(true);
+    expect(css.includes(".vault-tabbar")).toBe(true);
     expect(css.includes("pointer-events: none")).toBe(true);
-    const tabs = css.slice(css.indexOf(".vault-tabs"), css.indexOf(".vault-card"));
+    const tabs = css.slice(css.indexOf(".vault-tabbar"), css.indexOf(".vault-row"));
     expect(tabs.includes("box-shadow:")).toBe(true);
-    expect(tabs.includes("margin-left: -1rem")).toBe(true);
-    expect(tabs.includes("padding: 0.5rem 1rem")).toBe(true);
-    expect(tabs.includes("background:")).toBe(false);
-    expect(tabs.includes("backdrop-filter: blur(10px)")).toBe(true);
+    expect(tabs.includes("position: fixed")).toBe(true);
+    expect(tabs.includes("safe-area-inset-bottom")).toBe(true);
+    expect(tabs.includes("backdrop-filter: blur(16px)")).toBe(true);
     expect(tabs.includes("100vw")).toBe(false);
   });
 
-  it("keeps list paging and compact layout in the tracker shell", () => {
-    const shell = read("src/components/templates/TrackerShell.tsx");
-    expect(shell.includes("ListPager")).toBe(true);
-    expect(shell.includes("paginate")).toBe(true);
-    expect(shell.includes('data-view="compact-shelf"')).toBe(true);
+  it("keeps list paging and compact layout in the shelf board", () => {
+    const board = read("src/components/organisms/ShelfBoard.tsx");
+    expect(board.includes("ListPager")).toBe(true);
+    expect(board.includes("paginate")).toBe(true);
+    expect(board.includes('data-view="compact-shelf"')).toBe(true);
     const pager = read("src/components/molecules/ListPager.tsx");
     expect(pager.includes("PAGE_SIZES")).toBe(true);
     expect(pager.includes("Entries per page")).toBe(true);
     expect(pager.includes("vault-pager")).toBe(true);
-    expect(pager.includes("items-center")).toBe(true);
-    const shelves = read("src/components/molecules/ShelfNav.tsx");
-    expect(shelves.includes("justify-center")).toBe(true);
-    const search = read("src/components/organisms/SearchPanel.tsx");
-    expect(search.includes("vault-toolbar")).toBe(true);
-    expect(shell.includes("vault-toolbar")).toBe(true);
+    expect(pager.includes("justify-self-center")).toBe(true);
+    expect(pager.includes("total <= 0")).toBe(true);
+    const dropdown = read("src/components/molecules/ShelfDropdown.tsx");
+    expect(dropdown.includes("aria-expanded")).toBe(true);
   });
 });
