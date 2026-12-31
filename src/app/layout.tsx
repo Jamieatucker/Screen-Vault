@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   description: "Track anime, TV shows, and movies across watching, completed, on hold, dropped, and plan to watch shelves.",
   applicationName: APP_NAME,
   manifest: "./manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: APP_NAME,
+  },
   icons: {
     icon: "./icon-192.png",
     apple: "./icon-192.png",
@@ -45,9 +50,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <PwaHeadLinks />
         <ServiceWorkerRegister />
         {children}
-        <footer className="mx-auto max-w-5xl px-4 pb-8 text-xs text-lions-silver">
-          Catalog data from Jikan or Tenrai, TV Maze, and Free Movie DB. Movie details may come from Wikipedia and Wikidata when Free Movie DB is down. TV Maze data is CC BY-SA.
-        </footer>
       </body>
     </html>
   );

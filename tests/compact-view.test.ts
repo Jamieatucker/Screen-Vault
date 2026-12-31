@@ -29,23 +29,20 @@ describe("compact list view", () => {
     expect(compactSearchFields("", null).title).toBe("Untitled");
   });
 
-  it("defaults search and shelves to compact", () => {
-    expect(DEFAULT_VIEW_PREFS.searchView).toBe("compact");
-    expect(DEFAULT_VIEW_PREFS.shelfView).toBe("compact");
+  it("keeps page size and ignores obsolete layout fields", () => {
+    expect(DEFAULT_VIEW_PREFS).toEqual({ pageSize: 10, openShelvesByType: {} });
     expect(parseViewPrefs({ searchView: "comfortable", shelfView: "comfortable", pageSize: 25 })).toEqual({
-      searchView: "comfortable",
-      shelfView: "comfortable",
       pageSize: 25,
+      openShelvesByType: {},
     });
     expect(parseViewPrefs({ searchView: "grid", pageSize: 7 })).toEqual(DEFAULT_VIEW_PREFS);
   });
 
-  it("persists view preferences and ignores corrupt storage", () => {
+  it("persists page size and ignores corrupt storage", () => {
     const storage = new MemoryStorage();
     expect(readViewPrefs(storage)).toEqual(DEFAULT_VIEW_PREFS);
-    writeViewPrefs(storage, { searchView: "compact", shelfView: "compact", pageSize: 50 });
+    writeViewPrefs(storage, { pageSize: 50, openShelvesByType: {} });
     expect(readViewPrefs(storage).pageSize).toBe(50);
-    expect(readViewPrefs(storage).shelfView).toBe("compact");
     storage.setItem("screenvault.view.v1", "{bad");
     expect(readViewPrefs(storage)).toEqual(DEFAULT_VIEW_PREFS);
   });
@@ -59,17 +56,19 @@ describe("compact list view", () => {
     const search = readFileSync(path.join(root, "src/components/organisms/SearchPanel.tsx"), "utf8");
     expect(search.includes("CompactMediaRow")).toBe(true);
     expect(search.includes('data-view="compact-search"')).toBe(true);
+    expect(search.includes("ViewToggle")).toBe(false);
+    expect(search.includes("MediaCard")).toBe(false);
   });
 
-  it("opens a details modal from compact shelf rows instead of inline expansion", () => {
+  it("opens a details modal from compact shelf rows instead of a Cards layout", () => {
     const shell = readFileSync(path.join(root, "src/components/templates/TrackerShell.tsx"), "utf8");
-    const card = readFileSync(path.join(root, "src/components/organisms/MediaCard.tsx"), "utf8");
+    const board = readFileSync(path.join(root, "src/components/organisms/ShelfBoard.tsx"), "utf8");
     expect(shell.includes("MediaDetailsModal")).toBe(true);
     expect(shell.includes("openDetails")).toBe(true);
     expect(shell.includes("detailsId")).toBe(true);
-    expect(shell.includes("expandedId")).toBe(false);
-    expect(shell.includes("onCollapse")).toBe(false);
-    expect(card.includes("onCollapse")).toBe(false);
-    expect(card.includes("onDetails")).toBe(true);
+    expect(shell.includes("ViewToggle")).toBe(false);
+    expect(board.includes("CompactMediaRow")).toBe(true);
+    expect(board.includes("Details")).toBe(true);
+    expect(board.includes("MediaCard")).toBe(false);
   });
 });

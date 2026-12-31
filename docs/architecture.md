@@ -6,10 +6,12 @@
 flowchart TB
   subgraph Device["Browser / installed PWA"]
     UI["Next.js App Router UI"]
-    Stats["D3 watch stats"]
+    Tabs["Bottom tab bar"]
+    Stats["D3 watch stats in Settings"]
     IDB["IndexedDB vault store"]
     LS["localStorage screenvault.v1 backup"]
     SW["sw.js cache + offline shell"]
+    Tabs --> UI
     UI --> IDB
     UI --> Stats
     IDB --> LS
@@ -50,14 +52,14 @@ flowchart TB
 ```mermaid
 sequenceDiagram
   actor User
-  participant Tab as Media tab UI
+  participant Tabs as Bottom tab bar
   participant Search as Search panel
   participant API as Catalog adapter
   participant Map as Schema mapper
   participant Store as IndexedDB
-  participant Stats as D3 stats
+  participant Stats as D3 stats in Settings
 
-  User->>Tab: Open Anime / TV / Movies
+  User->>Tabs: Open Anime / TV / Movies / Settings
   User->>Search: Type a title
   Search->>API: GET catalog search with fallbacks
   API-->>Map: Raw JSON
@@ -65,9 +67,7 @@ sequenceDiagram
   User->>Search: Choose a shelf and add
   Search->>API: Enrich metadata
   Search->>Store: Upsert WatchEntry with shelf, progress, userRating
-  User->>Tab: Track episodes, rate, move shelf, or remove
-  Tab->>Store: Update / delete
-  Store-->>Tab: Filtered shelf list
+  User->>Tabs: Open Settings to review stats
   Store-->>Stats: Counts by type, shelf, and personal ratings
 ```
 
@@ -75,29 +75,29 @@ sequenceDiagram
 
 | Layer | Responsibility |
 | --- | --- |
-| `src/app` | Single static route `/` with hash tabs `#anime`, `#tv`, `#movie`, `#stats`, `#settings` |
-| `src/components/atoms` | Buttons, badges, inputs, cover art |
-| `src/components/molecules` | Search bar, shelf nav, metadata row, personal rating |
-| `src/components/organisms` | Header, tabs, cards, grids, search panel, episode progress, D3 charts |
-| `src/components/templates` | Tracker shell reused by each media route |
-| `src/lib` | HTTP, adapters, schema, ratings, stats, IndexedDB + localStorage backup |
+| `src/app` | Single static route `/` with hash tabs `#anime`, `#tv`, `#movie`, `#settings` (`#stats` opens Settings) |
+| `src/components/atoms` | Buttons, badges, inputs, cover art, tab icons, skip link |
+| `src/components/molecules` | Search bar, shelf dropdown, list pager, metadata row, personal rating |
+| `src/components/organisms` | Header, bottom tab bar, compact rows, shelf board, search panel, episode progress, D3 charts, settings |
+| `src/components/templates` | App shell and tracker shell reused by each media tab |
+| `src/lib` | HTTP, adapters, schema, ratings, stats, hash views, IndexedDB + localStorage backup |
 | `public` | PWA manifest, service worker, icons |
 | `scripts` | Python icon generation and API probes |
 | `docs/run-on-mobile.md` | Phone install and offline PWA steps |
 
 ## Data flow
 
-1. The user opens a media hash tab. The tracker shell loads that type's saved entries from IndexedDB, migrating the previous localStorage backup on first run. On land, `firstOccupiedShelf` selects the first non-empty shelf for that media type (Watching → … → Plan to Watch); Watching stays selected only when the media type has no saved titles.
+1. The user opens a bottom tab. Empty hashes land on Anime. `#stats` opens Settings. The tracker shell loads that type's saved entries from IndexedDB, migrating the previous localStorage backup on first run. On land, `firstOccupiedShelf` opens the first non-empty shelf dropdown for that media type (Watching → … → Plan to Watch); Watching stays open only when the media type has no saved titles.
 2. Search hits the matching catalog. Anime tries Jikan with a short timeout, then Tenrai, then AniList. Movies try Free Movie DB, then FreeAPI.pro. TV Maze stays the live TV catalog.
 3. Adding a title lets the user pick Watching, Completed, On Hold, Dropped, or Plan to Watch. The default remains Plan to Watch. Enrichment writes a `WatchEntry` `{ item, shelf, addedAt, updatedAt, episodesWatched, userRating }`. Landing on Completed autofills `episodesWatched` to the known `episodeCount`.
-4. Saved cards expose episode progress, a personal 1–10 rating next to MAL, TVMaze, IMDb, or AniList scores, and shelf move/remove. Hitting the last known episode while Watching or Plan to Watch moves the title to Completed. Moving onto Completed also fills remaining episodes.
-5. Anime cards capitalize season labels and overlay an Anime Movie or ONA badge when the catalog format is Movie or ONA.
-6. Stats aggregation reads the same watchlist and D3 draws type bars, watched-title bars, and a shelf donut.
-7. Settings can switch gradient themes, import a public AniList anime list by username, or upload AniList GDPR / GraphQL JSON. Username import adds new anime and skips duplicates. JSON import upserts anime (overwrite shelf, progress, rating, metadata on matching ids), rejects oversized files, and refuses denylisted accounts (local constants plus optional online `anilist-denylist.json`). GDPR exports enrich `series_id` rows over the network once; GraphQL dumps with nested media work offline. Imported rows persist locally so later visits work offline.
-8. The service worker caches the app shell so a phone can reopen Screen Vault offline. IndexedDB and the localStorage backup keep the saved list, ratings, stats, theme, and imported AniList titles on the device. Catalog search stays network-only, so a failed lookup never replaces the saved vault. Live catalog search and a first AniList import still need the network. Settings can download or restore a vault backup. Header Stats and Settings stay in the top bar so the media tabs keep their three-column layout.
-9. Search and saved shelves default to compact rows of cover art, title, and episode count. Users can switch either list to cards. Details opens a modal with cover, title, episodes, studio, rating, and add or vault controls. Card shelves and search results also expose Details. Search typing stays inside `SearchPanel`; adds appear before catalog enrichment; vault persistence is debounced; D3 stats load behind `React.lazy`.
-10. Saved shelves paginate. Users pick 5, 10, 25, or 50 entries per page. Page size and layout persist in `screenvault.view.v1`.
-11. Motion uses transform and opacity for card lift, press scale, list enter, toast slide, and search skeletons. `prefers-reduced-motion` turns those effects off. Sticky media tabs and scroll padding keep controls clear of the header, and toasts ignore pointer events so they do not block Add. The tab bar uses negative main padding so the Anime, TV Shows, and Movies row spans the content column on phones, with no background fill on that section.
+4. Details sheets expose episode progress, a personal 1–10 rating next to MAL, TVMaze, IMDb, or AniList scores, and shelf move/remove. Hitting the last known episode while Watching or Plan to Watch moves the title to Completed. Moving onto Completed also fills remaining episodes.
+5. Details capitalize anime season labels and overlay an Anime Movie or ONA badge when the catalog format is Movie or ONA.
+6. Stats aggregation reads the same watchlist and D3 draws type bars, watched-title bars, and a shelf donut inside Settings.
+7. Settings can switch gradient themes, review watch stats, import a public AniList anime list by username, or upload AniList GDPR / GraphQL JSON. Username import adds new anime and skips duplicates. JSON import upserts anime (overwrite shelf, progress, rating, metadata on matching ids), rejects oversized files, and refuses denylisted accounts (local constants plus optional online `anilist-denylist.json`). GDPR exports enrich `series_id` rows over the network once; GraphQL dumps with nested media work offline. Imported rows persist locally so later visits work offline.
+8. The service worker caches the app shell so a phone can reopen Screen Vault offline. IndexedDB and the localStorage backup keep the saved list, ratings, stats, theme, and imported AniList titles on the device. Catalog search stays network-only, so a failed lookup never replaces the saved vault. Live catalog search and a first AniList import still need the network. Settings can download or restore a vault backup. The four icon tabs stay fixed at the bottom of the viewport.
+9. Search and saved shelves use compact rows of cover art, title, and episode count. Details opens a centered modal with cover, title, episodes, studio, rating, and add or vault controls on phones and desktop. Search results also expose Details. Search typing stays inside `SearchPanel`; adds appear before catalog enrichment; vault persistence is debounced; D3 stats load behind `React.lazy` inside Settings.
+10. Each media tab lists the five shelves as collapsible dropdowns. Open shelves paginate. Users pick 5, 10, 25, or 50 entries per page. The pager appears once at the bottom of a shelf that has titles. Page size and open dropdowns persist in `screenvault.view.v1`, separate from the vault key.
+11. Motion uses transform and opacity for card lift, press scale, list enter, toast slide, tab fades, and search skeletons. `prefers-reduced-motion` turns those effects off. Main content pads above the tab bar, and toasts ignore pointer events so they do not block Add.
 
 ## Hosting
 
@@ -105,4 +105,4 @@ Static export (`output: "export"`) lands in `out/`. Rebuild that folder after ap
 
 ## Current workflow
 
-v1.4 keeps search, shelf CRUD, PWA install/offline shell, tests, and docs. The product name is Screen Vault. Users can choose a shelf on add, keep personal ratings beside catalog scores, review D3 watch stats, switch animated gradient themes, import a public AniList anime list by username or JSON upsert, open an AniList-style details modal, scan compact search rows, and page long shelves. Media tabs stay sticky with an even content-column shadow and no section background. On phones, Cards/Compact, shelf chips, and pager controls sit in the center so people can scroll and type. The app logo is a TV inside an opened chest. Saved list data stays on the phone even when the device is offline. Failed catalog search leaves that list intact. Settings can download a vault backup. The white theme Settings button keeps a white label on the dark accent gradient. The production `out/` folder is rebuilt before Pages deploy. Icon tests check the committed PNG files so GitHub Actions can run without the local generator script. Consultancy and client-handoff files stay local and are omitted from the public GitHub repo. Cloud sync and auth stay in the Phase 2 backlog.
+v1.6 keeps search, shelf CRUD, PWA install/offline shell, tests, and docs. The product name is Screen Vault. Users switch Anime, TV, Movies, and Settings from a persistent iOS-style bottom tab bar. Anime uses katakana ア and Movies a clapperboard. Watch stats live in Settings. Details open as a centered viewport-safe modal. Users can choose a shelf on add, keep personal ratings beside catalog scores, switch animated gradient themes, import a public AniList anime list by username or JSON upsert, scan compact rows, expand MyAniList-style shelf dropdowns, and page long open shelves from a single bottom pager. The app logo is a transparent opened chest with a screen-play mark inside, shared by the PWA icons and the in-app header. Saved list data stays on the phone even when the device is offline. Failed catalog search leaves that list intact. Settings can download a vault backup. The production `out/` folder is rebuilt before Pages deploy. Icon tests check the committed PNG files so GitHub Actions can run without the local generator script. Consultancy and client-handoff files stay local and are omitted from the public GitHub repo. Cloud sync and auth stay in the Phase 2 backlog.

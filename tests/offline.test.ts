@@ -84,7 +84,7 @@ describe("offline list persistence", () => {
 
   it("caches the app shell for offline reopen and leaves catalog search on the network", () => {
     const sw = readFileSync(path.join(root, "public/sw.js"), "utf8");
-    expect(sw).toContain("screenvault-shell-v14");
+    expect(sw).toContain("screenvault-shell-v21");
     expect(sw).not.toContain('"./sw.js"');
     expect(sw).toContain("SKIP_WAITING");
     expect(sw).toContain('request.mode === "navigate"');

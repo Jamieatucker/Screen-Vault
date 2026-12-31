@@ -19,7 +19,7 @@ export function CompactMediaRow({ item, action, onOpen }: CompactMediaRowProps) 
         <CoverArt src={item.coverUrl} alt="" />
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-semibold text-lions-white">{fields.title}</h3>
+        <p className="truncate text-sm font-semibold text-lions-white">{fields.title}</p>
         <p className="text-xs text-lions-silver">{fields.episodes}</p>
       </div>
     </>

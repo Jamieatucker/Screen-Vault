@@ -3,24 +3,18 @@
 import { memo, useState } from "react";
 import { Button } from "@/components/atoms/Button";
 import { SearchBar } from "@/components/molecules/SearchBar";
-import { ViewToggle } from "@/components/molecules/ViewToggle";
 import { CompactMediaRow } from "@/components/organisms/CompactMediaRow";
-import { MediaCard } from "@/components/organisms/MediaCard";
 import { MediaDetailsModal } from "@/components/organisms/MediaDetailsModal";
-import { MediaGrid } from "@/components/organisms/MediaGrid";
 import { SearchSkeleton } from "@/components/organisms/SearchSkeleton";
 import { DEFAULT_SHELF, MEDIA_LABELS } from "@/lib/constants";
 import { OFFLINE_SEARCH_MESSAGE } from "@/lib/offline";
 import { useMediaSearch } from "@/hooks/useMediaSearch";
-import type { ListView } from "@/lib/view-prefs";
 import type { MediaItem, MediaType, WatchEntry, WatchShelf } from "@/types/media";
 
 interface SearchPanelProps {
   mediaType: MediaType;
   savedIds: ReadonlySet<string>;
   addingId: string | null;
-  searchView: ListView;
-  onSearchViewChange: (view: ListView) => void;
   onAdd: (item: MediaItem, shelf: WatchShelf) => void;
   getEntry: (itemId: string) => WatchEntry | undefined;
   onMoveSaved: (itemId: string, shelf: WatchShelf) => void;
@@ -33,8 +27,6 @@ function SearchPanelComponent({
   mediaType,
   savedIds,
   addingId,
-  searchView,
-  onSearchViewChange,
   onAdd,
   getEntry,
   onMoveSaved,
@@ -42,12 +34,11 @@ function SearchPanelComponent({
   onRateSaved,
   onRemoveSaved,
 }: SearchPanelProps) {
-  // Local query keeps keystrokes out of TrackerShell / shelf / stats re-renders.
+  // Local query keeps keystrokes out of TrackerShell / shelf re-renders.
   const [query, setQuery] = useState("");
   const { results, loading, error } = useMediaSearch(mediaType, query);
   const [detailsItem, setDetailsItem] = useState<MediaItem | null>(null);
   const label = MEDIA_LABELS[mediaType];
-  const compact = searchView === "compact";
   const detailsEntry = detailsItem ? getEntry(detailsItem.id) : undefined;
   const detailsSaved = detailsItem ? savedIds.has(detailsItem.id) : false;
   const showSkeleton = loading && results.length === 0;
@@ -55,12 +46,9 @@ function SearchPanelComponent({
 
   return (
     <section className="vault-enter space-y-3" aria-labelledby="search-heading">
-      <div className="vault-toolbar flex flex-col items-center gap-3 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-        <h2 id="search-heading" className="text-lg font-semibold">
-          Search {label}
-        </h2>
-        <ViewToggle value={searchView} onChange={onSearchViewChange} label="Search result layout" />
-      </div>
+      <h2 id="search-heading" className="text-center text-lg font-semibold sm:text-left">
+        Search {label}
+      </h2>
       <SearchBar
         value={query}
         onChange={setQuery}
@@ -88,7 +76,7 @@ function SearchPanelComponent({
       {!loading && query.trim().length >= 2 && results.length === 0 && !error ? (
         <p className="text-center text-sm text-lions-silver">No matches yet. Try another title.</p>
       ) : null}
-      {results.length > 0 && compact ? (
+      {results.length > 0 ? (
         <div className="space-y-2" data-view="compact-search">
           {results.map((item) => {
             const saved = savedIds.has(item.id);
@@ -120,20 +108,6 @@ function SearchPanelComponent({
             );
           })}
         </div>
-      ) : null}
-      {results.length > 0 && !compact ? (
-        <MediaGrid>
-          {results.map((item) => (
-            <MediaCard
-              key={item.id}
-              item={item}
-              saved={savedIds.has(item.id)}
-              busy={addingId === item.id}
-              onAdd={(shelf) => onAdd(item, shelf)}
-              onDetails={() => setDetailsItem(item)}
-            />
-          ))}
-        </MediaGrid>
       ) : null}
       {detailsItem ? (
         <MediaDetailsModal

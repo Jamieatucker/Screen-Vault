@@ -39,7 +39,7 @@ describe("PWA responsiveness audit fixes", () => {
   it("prompts before a new service worker takes over", () => {
     const sw = read("public/sw.js");
     const hook = read("src/hooks/useServiceWorker.ts");
-    expect(sw.includes("screenvault-shell-v14")).toBe(true);
+    expect(sw.includes("screenvault-shell-v21")).toBe(true);
     expect(sw.includes('"./sw.js"')).toBe(false);
     expect(sw.includes('SKIP_WAITING')).toBe(true);
     expect(hook.includes("updateReady")).toBe(true);

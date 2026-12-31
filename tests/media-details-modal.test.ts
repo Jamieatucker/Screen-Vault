@@ -74,7 +74,6 @@ describe("media details modal", () => {
   it("wires Details from TrackerShell shelves and SearchPanel results", () => {
     const shell = read("src/components/templates/TrackerShell.tsx");
     const search = read("src/components/organisms/SearchPanel.tsx");
-    const card = read("src/components/organisms/MediaCard.tsx");
     expect(shell).toContain("MediaDetailsModal");
     expect(shell).toContain("detailsId");
     expect(shell).toContain("openDetails");
@@ -83,7 +82,5 @@ describe("media details modal", () => {
     expect(search).toContain("MediaDetailsModal");
     expect(search).toContain("setDetailsItem");
     expect(search).toContain("Details");
-    expect(card).toContain("onDetails");
-    expect(card).not.toContain("onCollapse");
   });
 });

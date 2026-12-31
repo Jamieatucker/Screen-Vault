@@ -57,8 +57,11 @@ describe("gradient themes", () => {
     const overrides = readFileSync(path.resolve(__dirname, "..", "src/app/theme-overrides.css"), "utf8");
     expect(overrides.includes("var(--theme-on-accent)")).toBe(true);
     expect(overrides.includes(".bg-lions-blue.text-lions-white")).toBe(true);
-    const header = readFileSync(path.resolve(__dirname, "..", "src/components/organisms/AppHeader.tsx"), "utf8");
-    expect(header.includes("var(--theme-on-accent)")).toBe(true);
+    const tabBar = readFileSync(
+      path.resolve(__dirname, "..", "src/components/organisms/BottomTabBar.tsx"),
+      "utf8",
+    );
+    expect(tabBar.includes("var(--theme-on-accent)")).toBe(true);
   });
 
   it("wires Tailwind lion colors to live theme CSS variables", () => {

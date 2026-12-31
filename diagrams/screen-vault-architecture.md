@@ -7,21 +7,23 @@ flowchart TB
   Home --> Anime["#anime"]
   Home --> TV["#tv"]
   Home --> Movies["#movie"]
-  Home --> StatsHash["#stats"]
   Home --> SettingsHash["#settings"]
+  StatsHash["#stats"] --> SettingsHash
 
   Anime --> Shell[TrackerShell]
   TV --> Shell
   Movies --> Shell
-  StatsHash --> Stats[D3 watch stats]
-  SettingsHash --> Settings[Theme + AniList username or JSON]
-  MediaTabs --> DetailsModal[Media Details modal]
+  SettingsHash --> Settings[Theme + stats + AniList username or JSON]
+  TabBar[Bottom tab bar] --> Anime
+  TabBar --> TV
+  TabBar --> Movies
+  TabBar --> SettingsHash
+  Shell --> DetailsModal[Media Details sheet]
 
   Shell --> Search[SearchPanel]
-  Shell --> ShelfNav[Five watch shelves]
+  Shell --> ShelfBoard[Five collapsible shelf dropdowns]
   Shell --> Progress[Episode progress]
   Shell --> Rating[Personal rating]
-  Shell --> Stats
   Search --> CompactSearch[Compact cover / title / episodes]
   Search --> ShelfPick[Choose shelf on add]
   Search --> Adapters{Catalog adapters}
@@ -31,16 +33,17 @@ flowchart TB
   FMDB --> Wiki[Wikipedia / Wikidata enrich]
   Settings --> AniListList[AniList MediaListCollection]
   Settings --> AniListJson[AniList JSON upsert denylist]
+  Settings --> Stats[D3 watch stats]
   AniListList --> Schema[MediaItem]
   AniListJson --> Schema
   Jikan --> Schema
   TVMaze --> Schema
   FMDB --> Schema
   Wiki --> Schema
-  Schema --> Cards[Media cards]
-  Cards --> Store[(IndexedDB + localStorage backup)]
-  Store --> Pages[Page size 5 / 10 / 25 / 50]
-  Pages --> ShelfNav
+  Schema --> CompactRows[Compact media rows]
+  CompactRows --> Store[(IndexedDB + localStorage backup)]
+  Store --> Pages[Bottom pager 5 / 10 / 25 / 50]
+  Pages --> ShelfBoard
   Store --> Stats
   Progress --> Store
   Rating --> Store

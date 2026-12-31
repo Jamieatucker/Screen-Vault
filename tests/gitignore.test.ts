@@ -26,6 +26,8 @@ describe("gitignore", () => {
     const required = [
       ".clinerules",
       ".cursor",
+      ".cursor/rules",
+      "config",
       ".next",
       "node_modules",
       "out",

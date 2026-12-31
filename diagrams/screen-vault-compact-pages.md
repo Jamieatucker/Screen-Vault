@@ -2,17 +2,14 @@
 
 ```mermaid
 flowchart TD
-  Search[Catalog search] --> ViewSearch{Search layout}
-  ViewSearch -->|Compact| CompactSearch[Cover, title, episodes]
-  ViewSearch -->|Cards| FullSearch[Full search cards with shelf picker]
+  Search[Catalog search] --> CompactSearch[Cover, title, episodes]
   CompactSearch --> AddDefault[Add to Plan to Watch]
-  FullSearch --> AddShelf[Add to chosen shelf]
+  CompactSearch --> Details[Details sheet]
 
-  Shelf[Anime / TV / Movies shelf] --> ViewShelf{Saved layout}
-  ViewShelf -->|Compact| CompactShelf[Cover, title, episodes]
-  ViewShelf -->|Cards| FullShelf[Full saved cards]
-  CompactShelf --> Details[Details expands the full card]
-  CompactShelf --> Pager[Page size 5 / 10 / 25 / 50]
-  FullShelf --> Pager
-  Pager --> Slice[Show one page of the current shelf]
+  Shelf[Anime / TV / Movies] --> Dropdowns[Five shelf dropdowns]
+  Dropdowns -->|open and has titles| CompactShelf[Cover, title, episodes]
+  Dropdowns -->|closed| Hidden[Entries hidden]
+  CompactShelf --> Details
+  CompactShelf --> Pager[Single bottom pager]
+  Pager --> Slice[Show one page of the open shelf]
 ```

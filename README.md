@@ -26,4 +26,7 @@ Open the published Screen Vault website on the phone. On iPhone, use Safari, tap
 - Technical notes: `docs/technical.md`
 - Feature overview: `docs/screen-vault-overview.md`
 - Phone install: `docs/run-on-mobile.md`
+- iOS tab bar: `docs/ios-tab-bar.md`
+- Shelf dropdowns: `docs/shelf-dropdowns.md`
+- Design references: `docs/ui-design-references.md`
 - Diagram: `diagrams/screen-vault-architecture.md`

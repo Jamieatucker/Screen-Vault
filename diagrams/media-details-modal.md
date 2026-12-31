@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-  Browse[Browse anime TV or movies] --> PickEntry[Tap Details on compact row card or search]
+  Browse[Browse anime TV or movies] --> PickEntry[Tap Details on compact row or search]
   PickEntry --> OpenModal[Open details modal]
   OpenModal --> ShowMeta[Show cover title episodes studio rating]
   ShowMeta --> SavedFork{Already saved?}
